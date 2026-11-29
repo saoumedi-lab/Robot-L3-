@@ -185,6 +185,7 @@ public class RobotDeFou {
 		try {
 			robot.ouvrirPince();
 			robot.avancerSansFin(200);
+			//3 s max pour éviter que le robot force contre le mur s'il rate le palet
 			long limite = System.currentTimeMillis() + 3000;
 
 
@@ -198,6 +199,7 @@ public class RobotDeFou {
 				robot.serrerPince(true);
 				avecPalet = true;
 			}else {
+				//si on rate le palet , on referme la pince vide avant le prochain scan
 				robot.serrerPince(false);
 				avecPalet= false;
 			}
