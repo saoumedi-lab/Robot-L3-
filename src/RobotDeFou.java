@@ -279,78 +279,7 @@ public class RobotDeFou {
 		avancerEtPrendrePalet();
 		return avecPalet;
 	}
-	/*public static void centrerEtAvancer(float distInitiale) {
-		final float DISTANCE_PRISE = 0.32f; // À 32 cm, le palet est devant la pince
-		final float TOLERANCE_PERTE = 0.04f; // Écart de 4 cm = le palet sort de l'axe
-
-		// 1. Calibrage initial fin dès la fin de analyser() (±15°)
-		float distCible = sondeDroiteGauche(distInitiale, 15);
-		if (distCible < 0 || Button.ESCAPE.isDown()) {
-			return;
-		}
-
-		int corrections = 0;
-
-		// 2. Boucle d'approche avec corrections gauche/droite en chemin
-		while (!Button.ESCAPE.isDown() && distCible > DISTANCE_PRISE) {
-			robot.avancerSansFin(140);
-			float distPrecedente = distCible;
-			boolean decale = false;
-
-			// Surveillance en temps réel pendant que le robot avance
-			while (robot.isMoving() && !Button.ESCAPE.isDown()) {
-				float distActuelle = capteur.distance();
-
-				if (distActuelle <= 0) {
-					continue; // Ignore les lectures parasites ponctuelles
-				}
-
-				// Arrivé à distance de prise : on stoppe l'approche
-				if (distActuelle <= DISTANCE_PRISE) {
-					robot.stop();
-					distCible = distActuelle;
-					break;
-				}
-
-				// Si la distance remonte brusquement, le robot a légèrement dévié du centre
-				if (distActuelle > distPrecedente + TOLERANCE_PERTE) {
-					robot.stop();
-					decale = true;
-					break;
-				}
-
-				distPrecedente = distActuelle;
-				distCible = distActuelle;
-				Delay.msDelay(15);
-			}
-
-			robot.stop();
-
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
-
-			// 3. Léger balayage droite/gauche pour se remettre au centre du palet
-			if (decale) {
-				corrections++;
-				if (corrections > 4) {
-					return;
-				}
-
-				// Sonde de ±12° pour retrouver le milieu du palet
-				float nouvelleDist = sondeDroiteGauche(distPrecedente, 12);
-				if (nouvelleDist < 0) {
-					return;
-				}
-				distCible = nouvelleDist;
-			}
-		}
-
-		// 4. Le robot est centré et à 32 cm : capture finale
-		if (!Button.ESCAPE.isDown()) {
-			avancerEtPrendrePalet();
-		}
-	}
+	
 
 	/**
 	 * Effectue un léger balayage gauche -> droite (-angleMax à +angleMax)
