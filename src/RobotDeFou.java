@@ -185,29 +185,28 @@ public class RobotDeFou {
 		try {
 			robot.ouvrirPince();
 			robot.avancerSansFin(200);
+			long limite = System.currentTimeMillis() + 3000;
 
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
 
-			while (!capteur.detecterPression() && !Button.ESCAPE.isDown()) {
+			while (!capteur.detecterPression() && !Button.ESCAPE.isDown() && System.currentTimeMillis() < limite) {
 				Delay.msDelay(20);
 			}
 
 			robot.stop();
 
-			if (!Button.ESCAPE.isDown()) {
+			if (capteur.detecterPression() && !Button.ESCAPE.isDown()) {
 				robot.serrerPince(true);
 				avecPalet = true;
-				}
+			}else {
+				robot.serrerPince(false);
+				avecPalet= false;
+			}
 
 			Delay.msDelay(500);
 		} finally {
 			robot.stop();
 		}
-		if (Button.ESCAPE.isDown()) {
-    return;
-}
+	
 	}
 
 	// ----------------------------- centrerEtAvancer -----------------------------
