@@ -46,7 +46,6 @@ public class RobotDeFou {
 	            // Une seule lecture : stockage en mètres, affichage en cm.
 	            float distance = capteur.distance();
 	            liste.add(distance);
-	            System.out.println("Distance : " + (distance * 100) + " cm");
 
 	            Delay.msDelay(10);
 	        }
@@ -366,7 +365,7 @@ public class RobotDeFou {
 		int amplitudeTotale = 2 * angleMax;
 
 		// Balaie vers la droite en enregistrant les mesures sans affichage LCD
-		robot.asyncTournerD(amplitudeTotale);
+		robot.asyncTournerD(amplitudeTotale); 
 		while (robot.isMoving() && !Button.ESCAPE.isDown()) {
 			mesures.add(capteur.distance());
 			Delay.msDelay(10);
@@ -467,10 +466,7 @@ public class RobotDeFou {
 	    robot.reculer(10);
 	    robot.serrerPince();
 	    // 5. Chercher et récupérer le 2e palet, côté camp adverse
-	    robot.reculer(10);
-	    robot.serrerPince();
 	    faceAuTerrain();
-	    robot.avancer(30);     // le palet le plus proche passe de ~75 cm à ~45 cm
 	    analyser(true);
 	    robot.stop();
 	}
