@@ -8,7 +8,10 @@ import lejos.robotics.navigation.MovePilot;
 import lejos.utility.Delay; //testc
 
 
-// La classe Action gère l'ensemble des mouvements physiques du robot
+/*
+*Gère l'ensemble des déplacements, rotations, capteurs de direction et
+*actions de la pince du robot.
+*/
 
 public class Action {
 
@@ -24,36 +27,42 @@ public class Action {
 	private final int ANGLE_OUVERTURE = 1100;
 	private final int POSITION_SERRAGE_PALET = 98;
 	private double dernierAngleRotation = 0;
-	// Constructeur qui initialise les roues sur les ports C (gauche) et B (droit).
 
+	/*
+	*Initialise le robot avec les moteurs dur les ports
+	*{@link MotorPort#C} (gauche) et {@link MotorPort#B} (droit), et la pince
+	* sur le port {@link MotorPort#A}.
+	*/
 	public Action() {
 		this(MotorPort.C,MotorPort.B);
 	}
 
 
-	//configuration du châssis, les roues et le moteur de la pince.
+	/*
+	*initialise le châssis, le {@link MovePilot} et le moteur de la pince 
+	*sur les ports indiqués.
+	*la pince est considérée comme fermée et vide au démarrage.
+	*/
 
 	public Action(Port mG, Port mD) {
-		EV3LargeRegulatedMotor m1 = new EV3LargeRegulatedMotor(mG);//associe le port B au moteur m1 
-		EV3LargeRegulatedMotor m2 = new EV3LargeRegulatedMotor(mD);//associe le port C au moteur m2
+		EV3LargeRegulatedMotor m1 = new EV3LargeRegulatedMotor(mG);
+		EV3LargeRegulatedMotor m2 = new EV3LargeRegulatedMotor(mD);
 
 		moteurPince = new EV3LargeRegulatedMotor(MotorPort.A);
-		// Pince fermee et vide au lancement du programme.
 		moteurPince.resetTachoCount();
 
-		// Modélisation des roues
-		Wheel motorG = WheeledChassis.modelWheel(m1, 56).offset(-60);//diametre roue gauche + ecartement de 6 cm a gauche du centre
-		Wheel motorD = WheeledChassis.modelWheel(m2, 56).offset(60);//diametre roue droite + ecartement de 6 cm a droite du centre
+		Wheel motorG = WheeledChassis.modelWheel(m1, 56).offset(-60);
+		Wheel motorD = WheeledChassis.modelWheel(m2, 56).offset(60);
 
-		chassis = new WheeledChassis(new Wheel[]{ motorG, motorD }, WheeledChassis.TYPE_DIFFERENTIAL);// traduit des centimetres ou des degres geometriques en tours de moteur reels.
-
-		pilot = new MovePilot(chassis);//calcule automatiquement la vitesse et le nombre de tours exacts que chaque moteur doit effectuer
+		chassis = new WheeledChassis(new Wheel[]{ motorG, motorD }, WheeledChassis.TYPE_DIFFERENTIAL);
+		pilot = new MovePilot(chassis);
 	}
 
 
 	// ==========================================
 	// ================BOUSSOLE==================
 	// ==========================================
+	
 	private boolean rotationAsyncEnCours = false;
 	private final double COEFFICIENT_ROTATION_ASYNC = 0.89;
 	public int getBoussole() {
@@ -93,18 +102,20 @@ public class Action {
 	// === DEPLACEMENT  (Distance)      ===
 	// ==========================================
 
-	// Méthode qui fait avancer le robot de la distance en paramètre (en cm)
-
+	/*
+	*Fait avancer le robot d'une distance donnée en centimètres.
+	*/
 	public void avancer(double d) {
 		if (rotationAsyncEnCours) {
 		    stop();
 		}
-		// pilot.travel attend des millimètres, donc on multiplie les cm par 10
 		pilot.travel(d * 10);
 	}
 
 
-	// Avance en continu 
+	/*
+	*Fait avancer le robot en continu à la vitesse indiquée.
+	*/
 	public void avancerSansFin(int speed) {
 	    if (rotationAsyncEnCours) {
 	        stop();
@@ -117,12 +128,13 @@ public class Action {
 	    }
 	}
 
-	// Méthode qui fait reculer le robot de la distance en paramètre (en cm)
+	/*
+	* Fait reculer le robot d'une distance donnée en centimètres.
+	*/
 	public void reculer(double d) {
 		if (rotationAsyncEnCours) {
 		    stop();
 		}
-		// pilot.travel attend des millimètres, donc on multiplie les cm par 10
 		pilot.travel(-d * 10);
 	}
 
@@ -130,7 +142,10 @@ public class Action {
 	// ================TOURNER===================        
 	// ==========================================
 
-	// methode qui permet de tourner le robot a droite d'un certain angle a droite
+	/*
+	* Fait pivoter le robot vers la droite d'un angle donné (avec facteur de
+	* correction) et met à jour la boussole.
+	*/
 	public void tournerD(int angle) { 
 		stop();
 		pilot.setAngularSpeed(100);
@@ -138,7 +153,10 @@ public class Action {
 		ajouterboussole(angle);
 	}
 
-	// methode qui permet de tourner le robot a gauche d'un certain angle a droite
+	/*
+	* Fait pivoter le robot vers la gauche d'un angle donné (avec facteur de
+	* correction) et met à jour la boussole.
+	*/
 	public void tournerG(int angle) { 
 		stop();
 		pilot.setAngularSpeed(100);
@@ -146,7 +164,9 @@ public class Action {
 		ajouterboussole(-angle);
 	}
 
-	// methode qui permet de tourner le robot a droite d'un certain angle de manière asynchrone
+	/*
+	 * Lance une rotation vers la gauche d'un angle donné sans bloquer l'exécution du programme.
+	 */
 	public void asyncTournerG(int angle) {
 	    stop();
 	    dernierAngleRotation = 0;
@@ -155,7 +175,10 @@ public class Action {
 	    pilot.rotate(-COEFFICIENT_ROTATION_ASYNC * angle, true);
 	    rotationAsyncEnCours = true;
 	}
-
+	
+	/*
+	 * Lance une rotation vers la droite d'un angle donné sans bloquer l'exécution du programme.
+	 */
 	public void asyncTournerD(int angle) {
 	    stop();
 	    dernierAngleRotation = 0;
