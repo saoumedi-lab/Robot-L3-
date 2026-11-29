@@ -366,7 +366,7 @@ public class RobotDeFou {
 		int amplitudeTotale = 2 * angleMax;
 
 		// Balaie vers la droite en enregistrant les mesures sans affichage LCD
-		robot.asyncTournerD(amplitudeTotale); 
+		//robot.asyncTournerD(amplitudeTotale);  je veux tester sans cette ligne 
 		while (robot.isMoving() && !Button.ESCAPE.isDown()) {
 			mesures.add(capteur.distance());
 			Delay.msDelay(10);
@@ -466,7 +466,8 @@ public class RobotDeFou {
 	    // 4. Reculer de quelques cm pour dégager le palet déposé
 	    robot.reculer(10);
 	    robot.serrerPince();
-	    // 5. Chercher et récupérer le 2e palet, côté camp adverse
+	    
+	    // 5. 
 	    faceAuTerrain();
 	    analyser(true);
 	    robot.stop();
@@ -556,7 +557,7 @@ public static void revenirAxe() {
 	    capteur = new Capteur();
 	    try {
 	        Button.ENTER.waitForPressAndRelease();
-	        long fin = System.currentTimeMillis() + 5 * 60 * 1000L;   // durée du match, à adapter
+	        long fin = System.currentTimeMillis() + 145 * 1000L;   // durée du match, à adapter
 	        debut(true);                     // true ou false selon ton camp
 	        if (avecPalet) {
 	            revenirAxe();
