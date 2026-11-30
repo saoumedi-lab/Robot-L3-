@@ -132,11 +132,11 @@ public void avancerSansFin(int speed) {
 	* Fait reculer le robot d'une distance donnée en centimètres.
 	*/
 public void reculer(double d) {
-if (rotationAsyncEnCours) {
-   stop();
+	if (rotationAsyncEnCours) {
+   		stop();
 }
 // pilot.travel attend des millimètres, donc on multiplie les cm par 10
-pilot.travel(-d * 10);
+	pilot.travel(-d * 10);
 }
 
 	// ==========================================
@@ -147,34 +147,34 @@ pilot.travel(-d * 10);
 	* Fait pivoter le robot vers la droite d'un angle donné (avec facteur de
 	* correction) et met à jour la boussole.
 	*/
-	public void tournerD(int angle) { 
-		stop();
-		pilot.setAngularSpeed(100);
-		pilot.rotate(0.88*(double)angle);
-		ajouterboussole(angle);
-	}
+public void tournerD(int angle) {
+	stop();
+	pilot.setAngularSpeed(100);
+	pilot.rotate(0.88*(double)angle);
+	ajouterboussole(angle);
+}
 
 	/*
 	* Fait pivoter le robot vers la gauche d'un angle donné (avec facteur de
 	* correction) et met à jour la boussole.
 	*/
-	public void tournerG(int angle) { 
-		stop();
-		pilot.setAngularSpeed(100);
-		pilot.rotate(-0.88*(double)angle);
-		ajouterboussole(-angle);
-	}
+public void tournerG(int angle) {
+stop();
+pilot.setAngularSpeed(100);
+pilot.rotate(-0.88*(double)angle);
+ajouterboussole(-angle);
+}
 
 	/*
 	 * Lance une rotation vers la gauche d'un angle donné sans bloquer l'exécution du programme.
 	 */
-	public void asyncTournerG(int angle) {
-	    stop();
-	    dernierAngleRotation = 0;
+public void asyncTournerG(int angle) {
+	   stop();
+	   dernierAngleRotation = 0;
 
-	    pilot.setAngularSpeed(100);
-	    pilot.rotate(-COEFFICIENT_ROTATION_ASYNC * angle, true);
-	    rotationAsyncEnCours = true;
+	   pilot.setAngularSpeed(100);
+	   pilot.rotate(-COEFFICIENT_ROTATION_ASYNC * angle, true);
+	   rotationAsyncEnCours = true;
 	}
 	
 	/*
@@ -193,25 +193,25 @@ pilot.travel(-d * 10);
 		// Lecture avant stop(), qui peut modifier les informations du mouvement.
 		terminerRotationAsync();
 		pilot.stop();
-	}
+		}
 
 	public boolean isMoving() {
-	    if (rotationAsyncEnCours) {
-	        double angleLu = pilot.getMovement().getAngleTurned();
+		   if (rotationAsyncEnCours) {
+		       double angleLu = pilot.getMovement().getAngleTurned();
 
-	        if (angleLu != 0) {
-	            dernierAngleRotation = angleLu;
-	        }
-	    }
+		       if (angleLu != 0) {
+		           dernierAngleRotation = angleLu;
+		       }
+		   }
 
-	    boolean enMouvement = pilot.isMoving();
+		   boolean enMouvement = pilot.isMoving();
 
-	    if (!enMouvement) {
-	        terminerRotationAsync();
-	    }
+		   if (!enMouvement) {
+		       terminerRotationAsync();
+		   }
 
-	    return enMouvement;
-	}
+		   return enMouvement;
+		}
 	// ==========================================
 	// ================PINCE=====================      
 	// ==========================================
