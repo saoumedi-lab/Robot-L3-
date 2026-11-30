@@ -453,13 +453,11 @@ public class RobotDeFou {
 		try {
 			robot.ouvrirPince();
 			robot.avancerSansFin(200);
-
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
+			long limitePrise = System.currentTimeMillis() + 4000;
 
 			while (!capteur.detecterPression()
-					&& !Button.ESCAPE.isDown()) {
+					&& !Button.ESCAPE.isDown()
+					&& System.currentTimeMillis() < limitePrise) {
 
 				Delay.msDelay(20);
 			}
@@ -718,72 +716,11 @@ public class RobotDeFou {
 	}
 	
 	
-	// ---------------------- Main : une seule prise ----------------------
-
-	public static void main(String[] args) {
-	    robot = new Action();
-	    capteur = new Capteur();
-	    avecPalet = false;
-
-	    final boolean CAMP_GAUCHE = true;
-
-	    try {
-	        System.out.println("Robot face au camp adverse : cap 0.");
-	        System.out.println("Pince fermee et vide au depart.");
-	        System.out.println("Premier palet devant les pinces.");
-	        System.out.println("ENTER pour commencer.");
-
-	        Button.ENTER.waitForPressAndRelease();
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        // Sequence des premiers palets, une seule fois.
-	        debut(CAMP_GAUCHE);
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        // Depose le deuxieme palet s'il a ete pris.
-	        if (avecPalet) {
-	            System.out.println("Retour et depose du deuxieme palet.");
-
-	            revenirAxe();
-
-	            if (Button.ESCAPE.isDown()) {
-	                return;
-	            }
-
-	            deposerPalet();
-	        } else {
-	            System.out.println("Deuxieme palet non recupere.");
-	        }
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        // Garantit l'orientation attendue par la nouvelle methode.
-	        revenirAxe();
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        chercherPaletsApresDebut();
-
-	    } finally {
-	        robot.stop();
-	        capteur.fermer();
-
-	        System.out.println("Fin du programme.");
-	    }
-	}
 	
-//
+	
 	// ---------------------- Main : une seule prise ----------------------
+
+	
 
 		public static void main(String[] args) {
 		    robot = new Action();
@@ -800,6 +737,16 @@ public class RobotDeFou {
 
 		        Button.ENTER.waitForPressAndRelease();
 		        long fin = System.currentTimeMillis() + 148 * 1000L;
+
+		        Thread chronoMatch = new Thread(new Runnable() {
+		            public void run() {
+		                Delay.msDelay(149000);
+		                robot.stop();
+		                System.exit(0);
+		            }
+		        });
+		        chronoMatch.setDaemon(true);
+		        chronoMatch.start();
 
 		        if (Button.ESCAPE.isDown()) {
 		            return;
@@ -847,6 +794,40 @@ public class RobotDeFou {
 		        System.out.println("Fin du programme.");
 		    }
 		}
+		}
+
+	/*
+		public static void main(String[] args) {
+		    robot = new Action();
+		    capteur = new Capteur();
+		    avecPalet = false;
+
+		    try {
+		        System.out.println("TEST : faireTrajet");
+		        System.out.println("Pince fermee et vide au depart.");
+		        System.out.println("Place le premier palet devant le robot.");
+		        System.out.println("ENTER pour commencer.");
+
+		        Button.ENTER.waitForPressAndRelease();
+
+		        if (Button.ESCAPE.isDown()) {
+		            return;
+		        }
+
+		        faireTrajet();
+
+		        System.out.println("Trajet termine.");
+		        System.out.println("Boussole : " + robot.getBoussole());
+		        System.out.println("Valeur attendue : 185 degres.");
+
+		    } finally {
+		        robot.stop();
+		        capteur.fermer();
+		    }
+		}
+	*/
+
+	
 		
 	/*
 		public static void main(String[] args) {
@@ -879,7 +860,4 @@ public class RobotDeFou {
 		}
 	*/
 
-	}
 
-
-}
