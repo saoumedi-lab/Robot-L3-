@@ -489,21 +489,7 @@ public class RobotDeFou {
 	public static void debut(boolean campGauche) {
 		avancerEtPrendrePalet();
 
-		if (campGauche) {
-			robot.tournerD(45);
-		} else {
-			robot.tournerG(45);
-		}
-
-		robot.avancer(30, 250);
-
-		if (campGauche) {
-			robot.tournerG(45);
-		} else {
-			robot.tournerD(45);
-		}
-
-		robot.avancer(180, 500);
+		robot.esquiveParabolique(campGauche);
 		robot.ouvrirPince();
 		avecPalet = false;
 
@@ -513,7 +499,6 @@ public class RobotDeFou {
 		robot.serrerPince();
 		faceAuTerrain();
 
-		// analyser effectue deja la prise.
 		analyser(true);
 		robot.stop();
 	}
@@ -744,13 +729,35 @@ public class RobotDeFou {
 			System.out.println("ENTER pour commencer.");
 
 			Button.ENTER.waitForPressAndRelease();
-			long fin = System.currentTimeMillis() + 148 * 1000L;
+			final long debutMatch = System.currentTimeMillis();
+			final int DUREE_MATCH_SEC = 149; // 2 min 29 s
+			long fin = debutMatch + 148 * 1000L;
 
 			Thread chronoMatch = new Thread(new Runnable() {
 				public void run() {
-					Delay.msDelay(149000);
-					robot.stop();
-					System.exit(0);
+					System.out.println("[CHRONO] Demarre (limite : " + DUREE_MATCH_SEC + "s)");
+					int secondeAffichee = 0;
+
+					while (true) {
+						long ecouleMs = System.currentTimeMillis() - debutMatch;
+						int ecouleSec = (int) (ecouleMs / 1000);
+
+						if (ecouleSec > secondeAffichee) {
+							secondeAffichee = ecouleSec;
+							int min = ecouleSec / 60;
+							int sec = ecouleSec % 60;
+							String secTxt = (sec < 10 ? "0" : "") + sec;
+							System.out.println("[CHRONO] " + min + ":" + secTxt + " (" + ecouleSec + "/" + DUREE_MATCH_SEC + "s)");
+						}
+
+						if (ecouleSec >= DUREE_MATCH_SEC) {
+							System.out.println("[CHRONO] 2min29 atteintes -> ARRET COMPLET !");
+							robot.stop();
+							System.exit(0);
+						}
+
+						Delay.msDelay(50);
+					}
 				}
 			});
 			chronoMatch.setDaemon(true);
