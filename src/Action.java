@@ -148,10 +148,10 @@ public void reculer(double d) {
 	* correction) et met à jour la boussole.
 	*/
 public void tournerD(int angle) {
-	stop();
-	pilot.setAngularSpeed(100);
-	pilot.rotate(0.88*(double)angle);
-	ajouterboussole(angle);
+stop();
+pilot.setAngularSpeed(100);
+pilot.rotate(0.88*(double)angle);
+ajouterboussole(angle);
 }
 
 	/*
@@ -212,13 +212,13 @@ public void asyncTournerG(int angle) {
 
 		   return enMouvement;
 		}
-	// ==========================================
-	// ================PINCE=====================      
-	// ==========================================
+		// ==========================================
+		// ================PINCE=====================      
+		// ==========================================
 
-	/**
-	 * Ouvre la pince sans attendre la fin du mouvement.
-	 */
+		/**
+		* Ouvre la pince sans attendre la fin du mouvement.
+		*/
 	public void ouvrirPinceAsync() {
 		if (pinceOuverte) {
 			return;
@@ -227,54 +227,55 @@ public void asyncTournerG(int angle) {
 		moteurPince.setSpeed(VITESSE_OUVERTURE);
 		moteurPince.rotateTo(ANGLE_OUVERTURE, true);
 		pinceOuverte = true;
-	}
+		cmpt ++;
+		}
 
-	/**
-	 * Ouvre la pince et attend la fin du mouvement.
-	 */
+		/**
+		* Ouvre la pince et attend la fin du mouvement.
+		*/
 	public void ouvrirPince() {
 		ouvrirPinceAsync();
 		moteurPince.waitComplete();
-	}
+		}
 
-	/**
-	 * Ferme avec palet a 98 degres, ou sans palet a zero.
-	 */
+		/**
+		* Ferme avec palet a 98 degres, ou sans palet a zero.
+		*/
 	public void serrerPince(boolean avecPalet) {
 		moteurPince.waitComplete();
 		moteurPince.setSpeed(600);
 
 		if (avecPalet) {
 			moteurPince.rotateTo(POSITION_SERRAGE_PALET);
-		} else {
+			} else {
 			moteurPince.rotateTo(0);
 		}
 
 		pinceOuverte = false;
-	}
+		}
 
-	/**
-	 * Ferme completement la pince sans palet.
-	 */
+		/**
+		* Ferme completement la pince sans palet.
+		*/
 	public void serrerPince() {
 		serrerPince(false);
-	}
+		}
 
-	/**
-	 * Renvoie la position du moteur pour les tests.
-	 */
-	public int getPositionPince() {
+		/**
+		* Renvoie la position du moteur pour les tests.
+		*/
+		public int getPositionPince() {
 		return moteurPince.getTachoCount();
-	}
+		}
 
-	// Comportement intelligent de dépôt : avance en continu jusqu'à la ligne blanche,
-	public void lacher(Capteur capteurs) {
+		// Comportement intelligent de dépôt : avance en continu jusqu'à la ligne blanche,
+		public void lacher(Capteur capteurs) {
 		// 1. Le robot avance en continu vers la ligne
 		pilot.forward();
 
 		// 2. On attend d'arriver sur le blanc
 		while(!capteurs.getCouleur().equals("blanc")) {
-			// Rien dans la boucle, le robot avance tout seul
+		// Rien dans la boucle, le robot avance tout seul
 		}
 
 		// 3. On s'arrête sur la ligne
@@ -282,6 +283,6 @@ public void asyncTournerG(int angle) {
 
 		// 4. On appelle juste ta méthode existante !
 		ouvrirPince();
-	}
+		}
 
-}
+		}
