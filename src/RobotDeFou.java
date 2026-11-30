@@ -129,7 +129,7 @@ public class RobotDeFou {
 
 		// Conserve les distances strictement entre 32 et 95 cm.
 		for (int i = 0; i < tab.length; i++) {
-			if (tab[i] <= 0.32f || tab[i] >= 0.95f) {
+			if (tab[i] <= 0.25f || tab[i] >= 0.95f) {
 				tab[i] = -1.0f;
 			}
 		}
@@ -141,7 +141,7 @@ public class RobotDeFou {
 			int indexMin = -1;
 
 			for (int i = 0; i < tab.length; i++) {
-				if (tab[i] > 0.32f
+				if (tab[i] > 0.25f
 						&& tab[i] < 0.95f
 						&& tab[i] < distMin) {
 
