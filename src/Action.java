@@ -8,6 +8,7 @@ import lejos.robotics.navigation.MovePilot;
 import lejos.utility.Delay; //testc
 
 
+
 /*
  *Gère l'ensemble des déplacements, rotations, capteurs de direction et
  *actions de la pince du robot.
@@ -26,6 +27,9 @@ public class Action {
 	private final int ANGLE_OUVERTURE = 1300;
 	private final int POSITION_SERRAGE_PALET = 98;
 	private double dernierAngleRotation = 0;
+	
+	private EV3LargeRegulatedMotor m1;
+	private EV3LargeRegulatedMotor m2;
 
 	/*
 	 *Initialise le robot avec les moteurs dur les ports
@@ -58,7 +62,31 @@ public class Action {
 		pilot = new MovePilot(chassis);//calcule automatiquement la vitesse et le nombre de tours exacts que chaque moteur doit effectuer
 	}
 
+	public void esquiveParabolique(boolean versDroite) {
+	    // 1. Une roue tourne légèrement moins vite que l'autre : le robot dévie en roulant
+	    if (versDroite) {
+	        m2.setSpeed(450); // roue gauche plus rapide
+	        m1.setSpeed(370); // roue droite plus lente
+	    } else {
+	        m2.setSpeed(370); // roue gauche plus lente
+	        m1.setSpeed(450); // roue droite plus rapide
+	    }
 
+	    m1.forward();
+	    m2.forward();
+	    Delay.msDelay(650); // temps de déviation (~15°) à ajuster sur table
+
+	    // 2. Même vitesse sur les deux roues : il continue tout droit sans s'arrêter
+	    m1.setSpeed(450);
+	    m2.setSpeed(450);
+	    Delay.msDelay(2100); // durée de la ligne droite (~165 cm) à ajuster sur table
+
+	    m1.stop(true);
+	    m2.stop();
+
+	    // Met à jour la boussole pour que faceAuTerrain() reste juste
+	    dernierAngleRotation = (dernierAngleRotation + (versDroite ? 15 : -15) + 360) % 360;
+	} 
 	// ==========================================
 	// ================BOUSSOLE==================
 	// ==========================================
