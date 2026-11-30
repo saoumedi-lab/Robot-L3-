@@ -15,18 +15,17 @@ import lejos.utility.Delay; //testc
 
 public class Action {
 
-	private final int SPEED = 300; // Vitesse de référence par défaut
-
-	private Chassis chassis ;
-	private MovePilot pilot ;
-	private int boussole = 0;
-	private final EV3LargeRegulatedMotor moteurPince;
-
-	private boolean pinceOuverte = false;               // la pince doit être fermée au lancement du programme
-	private final int VITESSE_OUVERTURE = 800;
-	private final int ANGLE_OUVERTURE = 1100;
-	private final int POSITION_SERRAGE_PALET = 98;
-	private double dernierAngleRotation = 0;
+private final int SPEED = 300; // Vitesse de référence par défaut
+protected int cmpt = 0;
+private Chassis chassis ;
+private MovePilot pilot ;
+private int boussole = 0;
+private final EV3LargeRegulatedMotor moteurPince;
+private boolean pinceOuverte = false;               // la pince doit être fermée au lancement du programme
+private final int VITESSE_OUVERTURE = 800;
+private final int ANGLE_OUVERTURE = 1300;
+private final int POSITION_SERRAGE_PALET = 98;
+private double dernierAngleRotation = 0;
 
 	/*
 	*Initialise le robot avec les moteurs dur les ports
@@ -54,42 +53,49 @@ public class Action {
 		Wheel motorG = WheeledChassis.modelWheel(m1, 56).offset(-60);
 		Wheel motorD = WheeledChassis.modelWheel(m2, 56).offset(60);
 
-		chassis = new WheeledChassis(new Wheel[]{ motorG, motorD }, WheeledChassis.TYPE_DIFFERENTIAL);
-		pilot = new MovePilot(chassis);
+		chassis = new WheeledChassis(new Wheel[]{ motorG, motorD }, WheeledChassis.TYPE_DIFFERENTIAL);// traduit des centimetres ou des degres geometriques en tours de moteur reels.
+
+		pilot = new MovePilot(chassis);//calcule automatiquement la vitesse et le nombre de tours exacts que chaque moteur doit effectuer
 	}
 
 
 	// ==========================================
 	// ================BOUSSOLE==================
 	// ==========================================
-	
 	private boolean rotationAsyncEnCours = false;
 	private final double COEFFICIENT_ROTATION_ASYNC = 0.89;
 	public int getBoussole() {
-		return boussole; 
+		return boussole;
 	}
 
-	/**
-	 * Actualise la boussole à partir de la rotation mesurée par le pilote.
-	 */
-	private void terminerRotationAsync() {
-	    if (!rotationAsyncEnCours) {
-	        return;
-	    }
+/**
+* Actualise la boussole à partir de la rotation mesurée par le pilote.
+*/
+private void terminerRotationAsync() {
+   if (!rotationAsyncEnCours) {
+       return;
+   }
 
-	    double angleLu = pilot.getMovement().getAngleTurned();
+   double angleLu = pilot.getMovement().getAngleTurned();
 
-	    // Conserve la derniere mesure si la lecture finale revient a zero.
-	    if (angleLu != 0) {
-	        dernierAngleRotation = angleLu;
-	    }
+   // Conserve la derniere mesure si la lecture finale revient a zero.
+   if (angleLu != 0) {
+       dernierAngleRotation = angleLu;
+   }
 
-	    int angleParcouru = (int) Math.round(
-	            dernierAngleRotation / COEFFICIENT_ROTATION_ASYNC);
+   int angleParcouru = (int) Math.round(
+           dernierAngleRotation / COEFFICIENT_ROTATION_ASYNC);
 
-	    ajouterboussole(angleParcouru);
-	    rotationAsyncEnCours = false;
-	}
+   ajouterboussole(angleParcouru);
+   rotationAsyncEnCours = false;
+}
+
+	// ----------------------------- Gestion Boussole -----------------------------
+//Met à jour l'boussole et la garde entre 0 et 360 degrés
+public void ajouterboussole(int deltaAngle) {
+boussole = ((boussole + deltaAngle) % 360 + 360) % 360;
+}
+
 
 	// ----------------------------- Gestion Boussole -----------------------------
 	// Met à jour l'boussole et la garde entre 0 et 360 degrés
