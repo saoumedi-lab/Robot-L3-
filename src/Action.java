@@ -93,15 +93,8 @@ private void terminerRotationAsync() {
 	// ----------------------------- Gestion Boussole -----------------------------
 //Met à jour l'boussole et la garde entre 0 et 360 degrés
 public void ajouterboussole(int deltaAngle) {
-boussole = ((boussole + deltaAngle) % 360 + 360) % 360;
+	boussole = ((boussole + deltaAngle) % 360 + 360) % 360;
 }
-
-
-	// ----------------------------- Gestion Boussole -----------------------------
-	// Met à jour l'boussole et la garde entre 0 et 360 degrés
-	public void ajouterboussole(int deltaAngle) {
-		boussole = ((boussole + deltaAngle) % 360 + 360) % 360;
-	}
 
 
 	// ==========================================
@@ -111,38 +104,40 @@ boussole = ((boussole + deltaAngle) % 360 + 360) % 360;
 	/*
 	*Fait avancer le robot d'une distance donnée en centimètres.
 	*/
-	public void avancer(double d) {
+public void avancer(double d, int v) {
 		if (rotationAsyncEnCours) {
 		    stop();
 		}
+		// pilot.travel attend des millimètres, donc on multiplie les cm par 10
+		pilot.setLinearSpeed(v);
 		pilot.travel(d * 10);
-	}
-
+		}
 
 	/*
 	*Fait avancer le robot en continu à la vitesse indiquée.
 	*/
-	public void avancerSansFin(int speed) {
-	    if (rotationAsyncEnCours) {
-	        stop();
-	    }
+public void avancerSansFin(int speed) {
+	   if (rotationAsyncEnCours) {
+	       stop();
+	   }
 
-	    pilot.setLinearSpeed(speed);
+	   pilot.setLinearSpeed(speed);
 
-	    if (!pilot.isMoving()) {
-	        pilot.forward();
-	    }
+	   if (!pilot.isMoving()) {
+	       pilot.forward();
+	   }
 	}
 
 	/*
 	* Fait reculer le robot d'une distance donnée en centimètres.
 	*/
-	public void reculer(double d) {
-		if (rotationAsyncEnCours) {
-		    stop();
-		}
-		pilot.travel(-d * 10);
-	}
+public void reculer(double d) {
+if (rotationAsyncEnCours) {
+   stop();
+}
+// pilot.travel attend des millimètres, donc on multiplie les cm par 10
+pilot.travel(-d * 10);
+}
 
 	// ==========================================
 	// ================TOURNER===================        
