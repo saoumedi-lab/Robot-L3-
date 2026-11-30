@@ -66,7 +66,7 @@ public class RobotDeFou {
 
 		int resultat = scanner(robot, capteur, liste);
 		System.out.println("Code scan : " + resultat
-				+ " | mesures : " + liste.size());
+		        + " | mesures : " + liste.size());
 		avecPalet = false;
 
 		if (resultat != OK
@@ -129,7 +129,7 @@ public class RobotDeFou {
 
 		// Conserve les distances strictement entre 32 et 95 cm.
 		for (int i = 0; i < tab.length; i++) {
-			if (tab[i] <= 0.25f || tab[i] >= 0.95f) {
+			if (tab[i] <= 0.32f || tab[i] >= 0.95f) {
 				tab[i] = -1.0f;
 			}
 		}
@@ -141,7 +141,7 @@ public class RobotDeFou {
 			int indexMin = -1;
 
 			for (int i = 0; i < tab.length; i++) {
-				if (tab[i] > 0.25f
+				if (tab[i] > 0.32f
 						&& tab[i] < 0.95f
 						&& tab[i] < distMin) {
 
@@ -315,9 +315,6 @@ public class RobotDeFou {
 		} finally {
 			robot.stop();
 		}
-
-
-
 	}
 
 	// ---------------------- Sonde droite-gauche ----------------------
@@ -456,23 +453,22 @@ public class RobotDeFou {
 		try {
 			robot.ouvrirPince();
 			robot.avancerSansFin(200);
-			long limitePrise = System.currentTimeMillis() + 4000;
+
+			if (Button.ESCAPE.isDown()) {
+				return;
+			}
 
 			while (!capteur.detecterPression()
-					&& !Button.ESCAPE.isDown()
-					&& System.currentTimeMillis() < limitePrise) {
+					&& !Button.ESCAPE.isDown()) {
 
 				Delay.msDelay(20);
 			}
 
 			robot.stop();
 
-			if (capteur.detecterPression() && !Button.ESCAPE.isDown()) {
+			if (!Button.ESCAPE.isDown()) {
 				robot.serrerPince(true);
 				avecPalet = true;
-			} else {
-				robot.serrerPince(false);
-				avecPalet = false;
 			}
 
 			Delay.msDelay(500);
@@ -480,8 +476,6 @@ public class RobotDeFou {
 		} finally {
 			robot.stop();
 		}
-
-
 	}
 
 	// ----------------------------- Debut -----------------------------
@@ -489,7 +483,21 @@ public class RobotDeFou {
 	public static void debut(boolean campGauche) {
 		avancerEtPrendrePalet();
 
-		robot.esquiveParabolique(campGauche);
+		if (campGauche) {
+			robot.tournerD(45);
+		} else {
+			robot.tournerG(45);
+		}
+
+		robot.avancer(30, 250);
+
+		if (campGauche) {
+			robot.tournerG(45);
+		} else {
+			robot.tournerD(45);
+		}
+
+		robot.avancer(180, 500);
 		robot.ouvrirPince();
 		avecPalet = false;
 
@@ -499,6 +507,7 @@ public class RobotDeFou {
 		robot.serrerPince();
 		faceAuTerrain();
 
+		// analyser effectue deja la prise.
 		analyser(true);
 		robot.stop();
 	}
@@ -603,87 +612,87 @@ public class RobotDeFou {
 			robot.stop();
 		}
 	}
-	public static void chercherPaletsApresDebut(long fin) {
-		int echecs = 0;
+	public static void chercherPaletsApresDebut() {
+	    int echecs = 0;
 
-		// Distance de repositionnement, en cm.
-		final double DISTANCE_REPOSITIONNEMENT = 100.0;
+	    // Distance de repositionnement, en cm.
+	    final double DISTANCE_REPOSITIONNEMENT = 100.0;
 
-		try {
-			faceAuTerrain();
+	    try {
+	        faceAuTerrain();
 
-			while (!Button.ESCAPE.isDown() && System.currentTimeMillis() < fin) {
-				System.out.println("Recherche d'un nouveau palet...");
+	        while (!Button.ESCAPE.isDown()) {
+	            System.out.println("Recherche d'un nouveau palet...");
 
-				boolean priseReussie = analyser(true);
+	            boolean priseReussie = analyser(true);
 
-				if (Button.ESCAPE.isDown()) {
-					return;
-				}
+	            if (Button.ESCAPE.isDown()) {
+	                return;
+	            }
 
-				if (!priseReussie || !avecPalet) {
-					echecs++;
+	            if (!priseReussie || !avecPalet) {
+	                echecs++;
 
-					System.out.println(
-							"Recherche echouee : " + echecs + "/3");
+	                System.out.println(
+	                        "Recherche echouee : " + echecs + "/3");
 
-					if (echecs >= 3) {
-						System.out.println("Repositionnement au cap 180.");
+	                if (echecs >= 3) {
+	                    System.out.println("Repositionnement au cap 180.");
 
-						faceAuTerrain();
+	                    faceAuTerrain();
 
-						if (Button.ESCAPE.isDown()) {
-							return;
-						}
+	                    if (Button.ESCAPE.isDown()) {
+	                        return;
+	                    }
 
-						robot.avancer(
-								DISTANCE_REPOSITIONNEMENT, 200);
+	                    robot.avancer(
+	                            DISTANCE_REPOSITIONNEMENT, 200);
 
-						echecs = 0;
-					} else {
-						robot.tournerD(30);
-					}
+	                    echecs = 0;
+	                } else {
+	                    robot.tournerD(30);
+	                }
 
-					continue;
-				}
+	                continue;
+	            }
 
-				echecs = 0;
+	            echecs = 0;
 
-				System.out.println("Palet pris : retour vers la cage.");
-				revenirAxe();
+	            System.out.println("Palet pris : retour vers la cage.");
+	            revenirAxe();
 
-				if (Button.ESCAPE.isDown()) {
-					return;
-				}
+	            if (Button.ESCAPE.isDown()) {
+	                return;
+	            }
 
-				deposerPalet();
+	            deposerPalet();
 
-				if (Button.ESCAPE.isDown()) {
-					return;
-				}
+	            if (Button.ESCAPE.isDown()) {
+	                return;
+	            }
 
-				faceAuTerrain();
-			}
+	            faceAuTerrain();
+	        }
 
-		} finally {
-			robot.stop();
-		}
+	    } finally {
+	        robot.stop();
+	    }
 	}
-
+	
 	public static void faireTrajet() {
+	    
+	    try {
+	       
+	    	avancerEtPrendrePalet();
 
-		try {
-
-			avancerEtPrendrePalet();
-
-			if (Button.ESCAPE.isDown()) return;
-			robot.tournerD(45);
+	        if (Button.ESCAPE.isDown()) return;
+				robot.tournerD(45);
 
 			robot.avancer(30, 250);
 
-			if (Button.ESCAPE.isDown()) return;
-			robot.tournerG(45);
-
+	        if (Button.ESCAPE.isDown()) return;
+				robot.tournerG(45);
+			
 
 			robot.avancer(180, 500);
 			robot.ouvrirPince();
@@ -694,185 +703,115 @@ public class RobotDeFou {
 			robot.reculer(10);
 			robot.serrerPince();
 
-			if (Button.ESCAPE.isDown()) return;
-			robot.tournerG(90);
+	        if (Button.ESCAPE.isDown()) return;
+	        robot.tournerG(90);
 
-			if (Button.ESCAPE.isDown()) return;
-			robot.avancer(20, 200);
+	        if (Button.ESCAPE.isDown()) return;
+	        robot.avancer(20, 200);
 
-			if (Button.ESCAPE.isDown()) return;
-			robot.tournerG(85);
+	        if (Button.ESCAPE.isDown()) return;
+	        robot.tournerG(85);
 
-		} finally {
-			robot.stop();
-		}
+	    } finally {
+	        robot.stop();
+	    }
 	}
-
-
-
-
+	
+	
 	// ---------------------- Main : une seule prise ----------------------
 
-
-
 	public static void main(String[] args) {
-		robot = new Action();
-		capteur = new Capteur();
-		avecPalet = false;
+	    robot = new Action();
+	    capteur = new Capteur();
+	    avecPalet = false;
 
-		final boolean CAMP_GAUCHE = true;
+	    final boolean CAMP_GAUCHE = true;
 
-		try {
-			System.out.println("Robot face au camp adverse : cap 0.");
-			System.out.println("Pince fermee et vide au depart.");
-			System.out.println("Premier palet devant les pinces.");
-			System.out.println("ENTER pour commencer.");
+	    try {
+	        System.out.println("Robot face au camp adverse : cap 0.");
+	        System.out.println("Pince fermee et vide au depart.");
+	        System.out.println("Premier palet devant les pinces.");
+	        System.out.println("ENTER pour commencer.");
 
-			Button.ENTER.waitForPressAndRelease();
-			final long debutMatch = System.currentTimeMillis();
-			final int DUREE_MATCH_SEC = 149; // 2 min 29 s
-			long fin = debutMatch + 148 * 1000L;
+	        Button.ENTER.waitForPressAndRelease();
 
-			Thread chronoMatch = new Thread(new Runnable() {
-				public void run() {
-					System.out.println("[CHRONO] Demarre (limite : " + DUREE_MATCH_SEC + "s)");
-					int secondeAffichee = 0;
+	        if (Button.ESCAPE.isDown()) {
+	            return;
+	        }
 
-					while (true) {
-						long ecouleMs = System.currentTimeMillis() - debutMatch;
-						int ecouleSec = (int) (ecouleMs / 1000);
+	        // Sequence des premiers palets, une seule fois.
+	        debut(CAMP_GAUCHE);
 
-						if (ecouleSec > secondeAffichee) {
-							secondeAffichee = ecouleSec;
-							int min = ecouleSec / 60;
-							int sec = ecouleSec % 60;
-							String secTxt = (sec < 10 ? "0" : "") + sec;
-							System.out.println("[CHRONO] " + min + ":" + secTxt + " (" + ecouleSec + "/" + DUREE_MATCH_SEC + "s)");
-						}
+	        if (Button.ESCAPE.isDown()) {
+	            return;
+	        }
 
-						if (ecouleSec >= DUREE_MATCH_SEC) {
-							System.out.println("[CHRONO] 2min29 atteintes -> ARRET COMPLET !");
-							robot.stop();
-							System.exit(0);
-						}
+	        // Depose le deuxieme palet s'il a ete pris.
+	        if (avecPalet) {
+	            System.out.println("Retour et depose du deuxieme palet.");
 
-						Delay.msDelay(50);
-					}
-				}
-			});
-			chronoMatch.setDaemon(true);
-			chronoMatch.start();
+	            revenirAxe();
 
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
+	            if (Button.ESCAPE.isDown()) {
+	                return;
+	            }
 
-			// Sequence des premiers palets, une seule fois.
-			debut(CAMP_GAUCHE);
+	            deposerPalet();
+	        } else {
+	            System.out.println("Deuxieme palet non recupere.");
+	        }
 
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
+	        if (Button.ESCAPE.isDown()) {
+	            return;
+	        }
 
-			// Depose le deuxieme palet s'il a ete pris.
-			if (avecPalet) {
-				System.out.println("Retour et depose du deuxieme palet.");
+	        // Garantit l'orientation attendue par la nouvelle methode.
+	        revenirAxe();
 
-				revenirAxe();
+	        if (Button.ESCAPE.isDown()) {
+	            return;
+	        }
 
-				if (Button.ESCAPE.isDown()) {
-					return;
-				}
+	        chercherPaletsApresDebut();
 
-				deposerPalet();
-			} else {
-				System.out.println("Deuxieme palet non recupere.");
-			}
+	    } finally {
+	        robot.stop();
+	        capteur.fermer();
 
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
-
-			// Garantit l'orientation attendue par la nouvelle methode.
-			revenirAxe();
-
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
-
-			chercherPaletsApresDebut(fin);
-
-		} finally {
-			robot.stop();
-			capteur.fermer();
-
-			System.out.println("Fin du programme.");
-		}
+	        System.out.println("Fin du programme.");
+	    }
 	}
+	
+/*
+	public static void main(String[] args) {
+	    robot = new Action();
+	    capteur = new Capteur();
+	    avecPalet = false;
+
+	    try {
+	        System.out.println("TEST : faireTrajet");
+	        System.out.println("Pince fermee et vide au depart.");
+	        System.out.println("Place le premier palet devant le robot.");
+	        System.out.println("ENTER pour commencer.");
+
+	        Button.ENTER.waitForPressAndRelease();
+
+	        if (Button.ESCAPE.isDown()) {
+	            return;
+	        }
+
+	        faireTrajet();
+
+	        System.out.println("Trajet termine.");
+	        System.out.println("Boussole : " + robot.getBoussole());
+	        System.out.println("Valeur attendue : 185 degres.");
+
+	    } finally {
+	        robot.stop();
+	        capteur.fermer();
+	    }
+	}
+
+*/
+
 }
-
-/*
-		public static void main(String[] args) {
-		    robot = new Action();
-		    capteur = new Capteur();
-		    avecPalet = false;
-
-		    try {
-		        System.out.println("TEST : faireTrajet");
-		        System.out.println("Pince fermee et vide au depart.");
-		        System.out.println("Place le premier palet devant le robot.");
-		        System.out.println("ENTER pour commencer.");
-
-		        Button.ENTER.waitForPressAndRelease();
-
-		        if (Button.ESCAPE.isDown()) {
-		            return;
-		        }
-
-		        faireTrajet();
-
-		        System.out.println("Trajet termine.");
-		        System.out.println("Boussole : " + robot.getBoussole());
-		        System.out.println("Valeur attendue : 185 degres.");
-
-		    } finally {
-		        robot.stop();
-		        capteur.fermer();
-		    }
-		}
- */
-
-
-
-/*
-		public static void main(String[] args) {
-		    robot = new Action();
-		    capteur = new Capteur();
-		    avecPalet = false;
-
-		    try {
-		        System.out.println("TEST : faireTrajet");
-		        System.out.println("Pince fermee et vide au depart.");
-		        System.out.println("Place le premier palet devant le robot.");
-		        System.out.println("ENTER pour commencer.");
-
-		        Button.ENTER.waitForPressAndRelease();
-
-		        if (Button.ESCAPE.isDown()) {
-		            return;
-		        }
-
-		        faireTrajet();
-
-		        System.out.println("Trajet termine.");
-		        System.out.println("Boussole : " + robot.getBoussole());
-		        System.out.println("Valeur attendue : 185 degres.");
-
-		    } finally {
-		        robot.stop();
-		        capteur.fermer();
-		    }
-		}
- */
-
-
