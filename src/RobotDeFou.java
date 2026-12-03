@@ -110,9 +110,16 @@ public class RobotDeFou {
 			robot.tournerD(360 - (int) anglePalet);
 		}
 
-		centrerEtAvancer(tab[indexPalet]);
+		System.out.println("Cible : index=" + indexPalet
+		        + " | distance=" + tab[indexPalet] * 100 + " cm"
+		        + " | angle=" + anglePalet);
 
-		return avecPalet;
+		boolean resultatCentrage = centrerEtAvancer(tab[indexPalet]);
+
+		System.out.println("Resultat centrage : " + resultatCentrage);
+		System.out.println("Avec palet : " + avecPalet);
+
+		return resultatCentrage && avecPalet;
 	}
 
 	// ---------------------- Detecter tous les palets ----------------------
@@ -415,7 +422,12 @@ public class RobotDeFou {
 
 			return -1.0f;
 		}
+		System.out.println("Balayage : +/- " + angleMax
+		        + " degres | mesures=" + mesures.size());
 
+		System.out.println("Groupe choisi : " + meilleurDebut
+		        + " a " + meilleureFin
+		        + " | distance=" + meilleureDistance * 100 + " cm");
 		// Un bord du signal manque : demander un balayage plus large.
 		if (meilleurDebut == 0
 				|| meilleureFin == mesures.size() - 1) {
@@ -480,34 +492,24 @@ public class RobotDeFou {
 
 	// ----------------------------- Debut -----------------------------
 
-	public static void debut(boolean campGauche) {
+	public static void debut(int bouton) {
 		avancerEtPrendrePalet();
 
-		if (campGauche) {
-			robot.tournerD(45);
-		} else {
-			robot.tournerG(45);
-		}
 
-		robot.avancer(30, 250);
+		boolean vaAGauche = (bouton != Button.ID_RIGHT);
 
-		if (campGauche) {
-			robot.tournerG(45);
-		} else {
-			robot.tournerD(45);
-		}
 
-		robot.avancer(180, 500);
+		robot.courbeS(!vaAGauche, 30, 1000);   
+
+
+		// Sprint et depose du 1er palet
+		robot.avancer(101, 500);                
 		robot.ouvrirPince();
 		avecPalet = false;
-
 		Delay.msDelay(300);
-
 		robot.reculer(10);
 		robot.serrerPince();
 		faceAuTerrain();
-
-		// analyser effectue deja la prise.
 		analyser(true);
 		robot.stop();
 	}
@@ -716,102 +718,238 @@ public class RobotDeFou {
 	        robot.stop();
 	    }
 	}
-	
+	public static void automatePremiersPalets() {
+	    int etape = 1;
+
+	    try {
+	        while (etape <= 32 && !Button.ESCAPE.isDown()) {
+	            System.out.println("Etape : " + etape);
+
+	            switch (etape) {
+	                // Premier palet
+	                case 1:
+	                    robot.ouvrirPince();
+	                    break;
+
+	                case 2:
+	                    robot.avancer(60, 200);
+	                    break;
+
+	                case 3:
+	                    robot.serrerPince(true);
+	                    avecPalet = true;
+	                    break;
+
+	                case 4:
+	                    robot.tournerD(90);
+	                    break;
+
+	                case 5:
+	                    robot.avancer(20, 200);
+	                    break;
+
+	                case 6:
+	                    robot.tournerG(90);
+	                    break;
+
+	                case 7:
+	                    robot.avancer(195, 200);
+	                    break;
+
+	                case 8:
+	                    robot.ouvrirPince();
+	                    avecPalet = false;
+	                    break;
+
+	                case 9:
+	                    robot.reculer(10);
+	                    break;
+
+	                case 10:
+	                    robot.serrerPince(false);
+	                    break;
+
+	                // Deuxieme palet
+	                case 11:
+	                    robot.tournerG(90);
+	                    break;
+
+	                case 12:
+	                    robot.avancer(10, 200);
+	                    break;
+
+	                case 13:
+	                    robot.tournerG(90);
+	                    break;
+
+	                case 14:
+	                    robot.ouvrirPince();
+	                    break;
+
+	                case 15:
+	                    robot.avancer(30, 200);
+	                    break;
+
+	                case 16:
+	                    robot.serrerPince(true);
+	                    avecPalet = true;
+	                    break;
+
+	                case 17:
+	                    robot.tournerD(180);
+	                    break;
+
+	                case 18:
+	                    robot.avancer(40, 200);
+	                    break;
+
+	                case 19:
+	                    robot.ouvrirPince();
+	                    avecPalet = false;
+	                    break;
+
+	                case 20:
+	                    robot.reculer(10);
+	                    break;
+
+	                case 21:
+	                    robot.serrerPince(false);
+	                    break;
+
+	                // Troisieme palet
+	                case 22:
+	                    robot.tournerD(180);
+	                    break;
+
+	                case 23:
+	                    robot.avancer(30, 200);
+	                    break;
+
+	                case 24:
+	                    robot.ouvrirPince();
+	                    break;
+
+	                case 25:
+	                    robot.avancer(30, 200);
+	                    break;
+
+	                case 26:
+	                    robot.serrerPince(true);
+	                    avecPalet = true;
+	                    break;
+
+	                case 27:
+	                    robot.tournerD(180);
+	                    break;
+
+	                case 28:
+	                    robot.avancer(70, 200);
+	                    break;
+
+	                case 29:
+	                    robot.ouvrirPince();
+	                    avecPalet = false;
+	                    break;
+
+	                case 30:
+	                    robot.reculer(10);
+	                    break;
+
+	                case 31:
+	                    robot.serrerPince(false);
+	                    break;
+
+	                case 32:
+	                    System.out.println("Fin de la sequence des trois palets.");
+	                    break;
+	            }
+
+	            etape++;
+	        }
+	    } finally {
+	        robot.stop();
+	    }
+	}
 	
 	// ---------------------- Main : une seule prise ----------------------
 
 	public static void main(String[] args) {
-	    robot = new Action();
-	    capteur = new Capteur();
-	    avecPalet = false;
-
-	    final boolean CAMP_GAUCHE = true;
-
-	    try {
-	        System.out.println("Robot face au camp adverse : cap 0.");
-	        System.out.println("Pince fermee et vide au depart.");
-	        System.out.println("Premier palet devant les pinces.");
-	        System.out.println("ENTER pour commencer.");
-
-	        Button.ENTER.waitForPressAndRelease();
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        // Sequence des premiers palets, une seule fois.
-	        debut(CAMP_GAUCHE);
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        // Depose le deuxieme palet s'il a ete pris.
-	        if (avecPalet) {
-	            System.out.println("Retour et depose du deuxieme palet.");
-
-	            revenirAxe();
-
-	            if (Button.ESCAPE.isDown()) {
-	                return;
-	            }
-
-	            deposerPalet();
-	        } else {
-	            System.out.println("Deuxieme palet non recupere.");
-	        }
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        // Garantit l'orientation attendue par la nouvelle methode.
-	        revenirAxe();
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        chercherPaletsApresDebut();
-
-	    } finally {
-	        robot.stop();
-	        capteur.fermer();
-
-	        System.out.println("Fin du programme.");
-	    }
+		robot = new Action();
+		capteur = new Capteur();
+		avecPalet = false;
+		try {
+			System.out.println("Robot face au camp adverse : cap 0.");
+			System.out.println("GAUCHE (<) : depart gauche");
+			System.out.println("ENTER      : depart milieu");
+			System.out.println("DROITE (>) : depart droite");
+			int bouton = Button.waitForAnyPress();
+			if (bouton == Button.ID_ESCAPE) {
+				return;
+			}
+			final long debutMatch = System.currentTimeMillis();
+			final long DUREE_MATCH_MS = 149000L; // 2 min 29 s
+			Thread chronoMatch = new Thread(new Runnable() {
+				public void run() {
+					System.out.println("[CHRONO] Demarre (2min29)");
+					int dernierPalier = 0;
+					while (true) {
+						long ecouleMs = System.currentTimeMillis() - debutMatch;
+						int ecouleSec = (int) (ecouleMs / 1000);
+						if (ecouleSec > dernierPalier && (ecouleSec % 15 == 0 || ecouleSec >= 145)) {
+							dernierPalier = ecouleSec;
+							System.out.println("[CHRONO] " + ecouleSec + "s / 149s");
+						}
+						if (ecouleMs >= DUREE_MATCH_MS) {
+							System.out.println("[CHRONO] 2min29 -> ARRET !");
+							Thread stopMoteurs = new Thread(new Runnable() {
+								public void run() {
+									robot.stop();
+								}
+							});
+							stopMoteurs.setDaemon(true);
+							stopMoteurs.start();
+							Delay.msDelay(150);
+							System.exit(0);
+						}
+						Delay.msDelay(100);
+					}
+				}
+			});
+			chronoMatch.setDaemon(true);
+			chronoMatch.start();
+			if (Button.ESCAPE.isDown()) {
+				return;
+			}
+			// Sequence des premiers palets selon le bouton presse
+			debut(bouton);
+			if (Button.ESCAPE.isDown()) {
+				return;
+			}
+			// Depose le deuxieme palet s'il a ete pris
+			if (avecPalet) {
+				System.out.println("Retour et depose du deuxieme palet.");
+				revenirAxe();
+				if (Button.ESCAPE.isDown()) {
+					return;
+				}
+				deposerPalet();
+			} else {
+				System.out.println("Deuxieme palet non recupere.");
+			}
+			if (Button.ESCAPE.isDown()) {
+				return;
+			}
+			// Garantit l'orientation attendue par la boucle de recherche
+			revenirAxe();
+			if (Button.ESCAPE.isDown()) {
+				return;
+			}
+			chercherPaletsApresDebut();
+		} finally {
+			robot.stop();
+			capteur.fermer();
+			System.out.println("Fin du programme.");
+		}
 	}
-	
-/*
-	public static void main(String[] args) {
-	    robot = new Action();
-	    capteur = new Capteur();
-	    avecPalet = false;
-
-	    try {
-	        System.out.println("TEST : faireTrajet");
-	        System.out.println("Pince fermee et vide au depart.");
-	        System.out.println("Place le premier palet devant le robot.");
-	        System.out.println("ENTER pour commencer.");
-
-	        Button.ENTER.waitForPressAndRelease();
-
-	        if (Button.ESCAPE.isDown()) {
-	            return;
-	        }
-
-	        faireTrajet();
-
-	        System.out.println("Trajet termine.");
-	        System.out.println("Boussole : " + robot.getBoussole());
-	        System.out.println("Valeur attendue : 185 degres.");
-
-	    } finally {
-	        robot.stop();
-	        capteur.fermer();
-	    }
-	}
-
-*/
-
 }
+	
