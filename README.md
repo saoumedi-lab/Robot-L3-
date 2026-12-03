@@ -1,4 +1,4 @@
-#Robot De Fou, Robot Ramasseur De Palets (LEGO Mindstorms EV3)
+# RobotDeFou — Robot Ramasseur de Palets (LEGO Mindstorms EV3)
 
 Projet collectif a l'issu du cours d'introduction en Intelligence Artificielle donné par le Prof D.PELLIER dans le cadre de LA L3 MIASHS à l'Université Grenoble Alpes.
 
