@@ -493,26 +493,27 @@ public class RobotDeFou {
 	// ----------------------------- Debut -----------------------------
 
 	public static void debut(int bouton) {
-		avancerEtPrendrePalet();
+	avancerEtPrendrePalet();
 
 
-		boolean vaAGauche = (bouton != Button.ID_RIGHT);
+	boolean vaAGauche = (bouton != Button.ID_RIGHT);
 
 
-		robot.courbeS(!vaAGauche, 30, 1000);   
+	robot.courbeS(!vaAGauche, 30, 1000);   
 
 
-		// Sprint et depose du 1er palet
-		robot.avancer(101, 500);                
-		robot.ouvrirPince();
-		avecPalet = false;
-		Delay.msDelay(300);
-		robot.reculer(10);
-		robot.serrerPince();
-		faceAuTerrain();
-		analyser(true);
-		robot.stop();
-	}
+	// Sprint et depose du 1er palet
+	robot.avancer(101, 500);                
+	robot.ouvrirPince();
+	avecPalet = false;
+	Delay.msDelay(300);
+	robot.reculer(10);
+	robot.serrerPince();
+	faceAuTerrain();
+	analyser(true);
+	robot.stop();
+}
+
 
 	// ---------------------- Revenir a l'axe ----------------------
 
