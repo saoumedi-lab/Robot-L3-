@@ -184,7 +184,7 @@ public static boolean analyser(boolean ignorerArriere) {
 
 		// Conserve les distances strictement entre 32 et 95 cm.
 		for (int i = 0; i < tab.length; i++) {
-			if (tab[i] <= 0.32f || tab[i] >= 0.95f) {
+			if (tab[i] <= 0.15f || tab[i] >= 0.95f) {
 				tab[i] = -1.0f;
 			}
 		}
@@ -196,7 +196,7 @@ public static boolean analyser(boolean ignorerArriere) {
 			int indexMin = -1;
 
 			for (int i = 0; i < tab.length; i++) {
-				if (tab[i] > 0.32f
+				if (tab[i] > 0.15f
 						&& tab[i] < 0.95f
 						&& tab[i] < distMin) {
 
@@ -288,89 +288,166 @@ public static boolean analyser(boolean ignorerArriere) {
 
 	// ---------------------- Centrer et avancer ----------------------
 
-	public static boolean centrerEtAvancer(float distPalet) {
-		final float DISTANCE_FIN = 0.30f;
-		final double PAS_CM = 5.0; //TODO Attention changement a tester (vl de base 5.0f)
-		final long TEMPS_MAX = 30000;
+	/*
+public static boolean centrerEtAvancer(float distPalet) {
+   final float DISTANCE_FIN = 0.30f;
+   final double PAS_CM = (distPalet * 100.0) / 3.0;
+   final long TEMPS_MAX = 30000;
 
-		long debut = System.currentTimeMillis();
-		float distance = distPalet;
-		int numero = 0;
+   long debut = System.currentTimeMillis();
+   float distance = distPalet;
+   int numero = 0;
 
-		try {
-			while (!Button.ESCAPE.isDown()) {
-				if (System.currentTimeMillis() - debut >= TEMPS_MAX) {
-					System.out.println(
-							"Approche : temps limite atteint.");
-					return false;
-				}
+   try {
+       while (!Button.ESCAPE.isDown()) {
+           if (System.currentTimeMillis() - debut >= TEMPS_MAX) {
+               System.out.println("Approche : temps limite atteint.");
+               return false;
+           }
 
-				// Ne plus balayer lorsque le palet est proche.
-				if (distance <= DISTANCE_FIN) {
-					System.out.println(
-							"Palet proche : fin du centrage.");
-					break;
-				}
+           // Effectue au moins un centrage, meme si le palet est proche.
+           if (distance <= DISTANCE_FIN && numero > 0) {
+               System.out.println("Palet proche : fin du centrage.");
+               break;
+           }
 
-				numero++;
-				System.out.println("Centrage numero " + numero);
+           numero++;
+           System.out.println("Centrage numero " + numero);
 
-				// Premier balayage : 25 degres de chaque cote.
-				float nouvelleDistance =
-						sondeDroiteGauche(distance, 25);
+           float nouvelleDistance = sondeDroiteGauche(distance, 35);
 
-				if (Button.ESCAPE.isDown()) {
-					return false;
-				}
+           if (Button.ESCAPE.isDown()) {
+               return false;
+           }
 
-				// Deuxieme tentative plus large si necessaire.
-				if (nouvelleDistance < 0) {
-					nouvelleDistance =
-							sondeDroiteGauche(distance, 35);
-				}
+           // Deuxieme tentative si le premier balayage echoue.
+           if (nouvelleDistance < 0) {
+               nouvelleDistance = sondeDroiteGauche(distance, 35);
+           }
 
-				if (nouvelleDistance < 0
-						|| Button.ESCAPE.isDown()) {
+           if (nouvelleDistance < 0 || Button.ESCAPE.isDown()) {
+               System.out.println("Palet perdu de vue.");
+               return false;
+           }
 
-					System.out.println("Palet perdu de vue.");
-					return false;
-				}
+           distance = nouvelleDistance;
 
-				distance = nouvelleDistance;
+           if (distance <= DISTANCE_FIN) {
+               System.out.println("Palet proche : fin du centrage.");
+               break;
+           }
 
-				if (distance <= DISTANCE_FIN) {
-					System.out.println(
-							"Palet proche : fin du centrage.");
-					break;
-				}
+           System.out.println("Distance : " + distance * 100 + " cm");
 
-				System.out.println(
-						"Distance : " + distance * 100 + " cm");
+           // Limite le dernier pas pour atteindre le seuil de 30 cm.
+           double pas = Math.min(
+                   PAS_CM,
+                   (distance - DISTANCE_FIN) * 100.0);
+           deplacementPendantApproche = true;
+           robot.avancer(pas, 250);
+           robot.avancer(pas, 250);
 
-				// Avance de 5 cm maximum avant de recentrer.
-				double pas = Math.min(
-						PAS_CM,
-						(distance - DISTANCE_FIN) * 100.0);
+           // Estimation pour le prochain balayage.
+           distance -= (float) (pas / 100.0);
+       }
 
-				robot.avancer(pas, 250);
+       if (Button.ESCAPE.isDown()) {
+           return false;
+       }
+       deplacementPendantApproche = true;
+       avancerEtPrendrePalet();
+       System.out.println("Approche finale et prise.");
+       avancerEtPrendrePalet();
 
-				// Estimation pour le prochain balayage.
-				distance -= (float) (pas / 100.0);
-			}
+       return avecPalet;
 
-			if (Button.ESCAPE.isDown()) {
-				return false;
-			}
+   } finally {
+       robot.stop();
+   }
+}*/
+public static boolean centrerEtAvancer(float distPalet) {
+final float DISTANCE_FIN = 0.30f;
+final double PAS_CM = 5.0; //TODO Attention changement a tester (vl de base 5.0f)
+final long TEMPS_MAX = 30000;
 
-			System.out.println("Approche finale et prise.");
-			avancerEtPrendrePalet();
+long debut = System.currentTimeMillis();
+float distance = distPalet;
+int numero = 0;
 
-			return avecPalet;
+try {
+while (!Button.ESCAPE.isDown()) {
+if (System.currentTimeMillis() - debut >= TEMPS_MAX) {
+System.out.println(
+"Approche : temps limite atteint.");
+return false;
+}
 
-		} finally {
-			robot.stop();
-		}
-	}
+// Ne plus balayer lorsque le palet est proche.
+if (distance <= DISTANCE_FIN) {
+System.out.println(
+"Palet proche : fin du centrage.");
+break;
+}
+
+numero++;
+System.out.println("Centrage numero " + numero);
+
+// Premier balayage : 25 degres de chaque cote.
+float nouvelleDistance =
+sondeDroiteGauche(distance, 25);
+
+if (Button.ESCAPE.isDown()) {
+return false;
+}
+
+// Deuxieme tentative plus large si necessaire.
+if (nouvelleDistance < 0) {
+nouvelleDistance =
+sondeDroiteGauche(distance, 35);
+}
+
+if (nouvelleDistance < 0
+|| Button.ESCAPE.isDown()) {
+
+System.out.println("Palet perdu de vue.");
+return false;
+}
+
+distance = nouvelleDistance;
+
+if (distance <= DISTANCE_FIN) {
+System.out.println(
+"Palet proche : fin du centrage.");
+break;
+}
+
+System.out.println(
+"Distance : " + distance * 100 + " cm");
+
+// Avance de 5 cm maximum avant de recentrer.
+double pas = Math.min(
+PAS_CM,
+(distance - DISTANCE_FIN) * 100.0);
+
+robot.avancer(pas, 250);
+
+// Estimation pour le prochain balayage.
+distance -= (float) (pas / 100.0);
+}
+
+if (Button.ESCAPE.isDown()) {
+return false;
+}
+
+System.out.println("Approche finale et prise.");
+avancerEtPrendrePalet();
+
+return avecPalet;
+
+} finally {
+robot.stop();
+}
+}
 
 	// ---------------------- Sonde droite-gauche ----------------------
 
