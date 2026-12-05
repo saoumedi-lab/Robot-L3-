@@ -1044,83 +1044,64 @@ robot.stop();
 	
 	// ---------------------- Main : une seule prise ----------------------
 
-	public static void main(String[] args) {
-		robot = new Action();
-		capteur = new Capteur();
-		avecPalet = false;
-		try {
-			System.out.println("Robot face au camp adverse : cap 0.");
-			System.out.println("GAUCHE (<) : depart gauche");
-			System.out.println("ENTER      : depart milieu");
-			System.out.println("DROITE (>) : depart droite");
-			int bouton = Button.waitForAnyPress();
-			if (bouton == Button.ID_ESCAPE) {
-				return;
-			}
-			final long debutMatch = System.currentTimeMillis();
-			final long DUREE_MATCH_MS = 149000L; // 2 min 29 s
-			Thread chronoMatch = new Thread(new Runnable() {
-				public void run() {
-					System.out.println("[CHRONO] Demarre (2min29)");
-					int dernierPalier = 0;
-					while (true) {
-						long ecouleMs = System.currentTimeMillis() - debutMatch;
-						int ecouleSec = (int) (ecouleMs / 1000);
-						if (ecouleSec > dernierPalier && (ecouleSec % 15 == 0 || ecouleSec >= 145)) {
-							dernierPalier = ecouleSec;
-							System.out.println("[CHRONO] " + ecouleSec + "s / 149s");
-						}
-						if (ecouleMs >= DUREE_MATCH_MS) {
-							System.out.println("[CHRONO] 2min29 -> ARRET !");
-							Thread stopMoteurs = new Thread(new Runnable() {
-								public void run() {
-									robot.stop();
-								}
-							});
-							stopMoteurs.setDaemon(true);
-							stopMoteurs.start();
-							Delay.msDelay(150);
-							System.exit(0);
-						}
-						Delay.msDelay(100);
-					}
-				}
-			});
-			chronoMatch.setDaemon(true);
-			chronoMatch.start();
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
-			// Sequence des premiers palets selon le bouton presse
-			debut(bouton);
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
-			// Depose le deuxieme palet s'il a ete pris
-			if (avecPalet) {
-				System.out.println("Retour et depose du deuxieme palet.");
-				revenirAxe();
-				if (Button.ESCAPE.isDown()) {
-					return;
-				}
-				deposerPalet();
-			} else {
-				System.out.println("Deuxieme palet non recupere.");
-			}
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
-			// Garantit l'orientation attendue par la boucle de recherche
-			revenirAxe();
-			if (Button.ESCAPE.isDown()) {
-				return;
-			}
-			chercherPaletsApresDebut();
-		} finally {
-			robot.stop();
-			capteur.fermer();
-			System.out.println("Fin du programme.");
-		}
-	}
+public static void main(String[] args) {
+   Action action = new Action();
+   Capteur capteurs = new Capteur();
+
+   initialiser(action, capteurs);
+   avecPalet = false;
+
+   try {
+       System.out.println("Pince fermee et vide au depart.");
+       System.out.println("ENTER pour commencer.");
+
+       Button.ENTER.waitForPressAndRelease();
+
+       if (Button.ESCAPE.isDown()) {
+           return;
+       }
+
+       // Recuperation des trois premiers palets.
+       automatePremiersPalets();
+
+       if (Button.ESCAPE.isDown()) {
+           return;
+       }
+
+       // Recherche et depose des palets restants.
+       recupererPaletsRestants();
+
+   } finally {
+       action.stop();
+       capteurs.fermer();
+   }
+}
+
+/*public static void main(String[] args) {
+   Action action = new Action();
+   Capteur capteurs = new Capteur();
+
+   initialiser(action, capteurs);
+   avecPalet = false;
+
+   try {
+       System.out.println("TEST : automate premiers palets.");
+       System.out.println("Pince fermee et vide au depart.");
+       System.out.println("Robot dans sa position de depart.");
+       System.out.println("ENTER pour commencer.");
+
+       Button.ENTER.waitForPressAndRelease();
+
+       if (!Button.ESCAPE.isDown()) {
+           automatePremiersPalets();
+       }
+
+       System.out.println("Fin de l'automate.");
+
+   } finally {
+       action.stop();
+       capteurs.fermer();
+   }
+}*/
 }
 	
