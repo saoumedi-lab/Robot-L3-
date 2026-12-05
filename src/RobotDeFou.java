@@ -844,6 +844,19 @@ robot.stop();
 	        robot.stop();
 	    }
 	}
+
+	public static void recupererPaletsRestants() {
+   try {
+       // Oriente le robot vers le terrain, a l'oppose du but adverse.
+       faceAuTerrain();
+
+       // Cherche le candidat le plus proche, le prend et le depose.
+       chercherPaletsApresDebut();
+
+   } finally {
+       robot.stop();
+   }
+}
 	public static void automatePremiersPalets() {
 	    int etape = 1;
 
@@ -858,7 +871,7 @@ robot.stop();
 	                    break;
 
 	                case 2:
-	                    robot.avancer(60, 200);
+	                    robot.avancer(45, 250);
 	                    break;
 
 	                case 3:
@@ -871,7 +884,7 @@ robot.stop();
 	                    break;
 
 	                case 5:
-	                    robot.avancer(20, 200);
+	                    robot.avancer(25, 200);
 	                    break;
 
 	                case 6:
@@ -879,7 +892,7 @@ robot.stop();
 	                    break;
 
 	                case 7:
-	                    robot.avancer(195, 200);
+	                    robot.avancer(195, 250);
 	                    break;
 
 	                case 8:
@@ -901,7 +914,7 @@ robot.stop();
 	                    break;
 
 	                case 12:
-	                    robot.avancer(10, 200);
+	                    robot.avancer(25, 200);
 	                    break;
 
 	                case 13:
@@ -913,7 +926,7 @@ robot.stop();
 	                    break;
 
 	                case 15:
-	                    robot.avancer(30, 200);
+	                    robot.avancer(35, 200);
 	                    break;
 
 	                case 16:
@@ -956,7 +969,7 @@ robot.stop();
 	                    break;
 
 	                case 25:
-	                    robot.avancer(30, 200);
+	                    robot.avancer(60, 200);
 	                    break;
 
 	                case 26:
@@ -969,7 +982,7 @@ robot.stop();
 	                    break;
 
 	                case 28:
-	                    robot.avancer(70, 200);
+	                    robot.avancer(100, 200);
 	                    break;
 
 	                case 29:
@@ -986,16 +999,48 @@ robot.stop();
 	                    break;
 
 	                case 32:
-	                    System.out.println("Fin de la sequence des trois palets.");
-	                    break;
-	            }
+                   robot.tournerD(170);
+                   break;
+               case 33:
+                   robot.avancer(35, 200);
+                   break;
+               case 34:
+                   robot.ouvrirPince();
+                   avecPalet = false;
+                   break;
+               case 35:
+                   robot.avancer(25, 200);
+                   break;
+               case 36:
+                   robot.serrerPince(true);
+                   avecPalet = true;
+                   break;
+               case 37:
+                   robot.tournerG(100);
+                   break;
+               case 38:
+                   robot.ouvrirPince();
+                   avecPalet = false;
+                   break;
 
-	            etape++;
-	        }
-	    } finally {
-	        robot.stop();
-	    }
-	}
+               case 39:
+                   robot.reculer(10);
+                   break;
+
+               case 40:
+                   robot.serrerPince(false);
+                   break;
+               case 41:
+                   System.out.println("Fin de la sequence des trois palets.");
+                   break;
+           }
+
+           etape++;
+       }
+   } finally {
+       robot.stop();
+   }
+}
 	
 	// ---------------------- Main : une seule prise ----------------------
 
