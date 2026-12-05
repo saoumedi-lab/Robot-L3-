@@ -8,7 +8,7 @@ public class RobotDeFou {
 	private static Action robot;
 	private static Capteur capteur;
 	private static boolean avecPalet = false;
-
+	private static boolean deplacementPendantApproche = false;
 	private static final int OK = 0;
 	private static final int ARRET_BOUTON = 1;
 	private static final int ARRET_CONTACT = 2;
@@ -58,69 +58,117 @@ public class RobotDeFou {
 	// ----------------------------- Analyser -----------------------------
 
 	public static boolean analyser() {
-		return analyser(false);
-	}
+return analyser(false);
+}
 
-	public static boolean analyser(boolean ignorerArriere) {
-		ArrayList<Float> liste = new ArrayList<Float>();
+public static boolean analyser(boolean ignorerArriere) {
+   // Ne pas rechercher un nouveau palet si on en transporte deja un.
+   if (avecPalet) {
+       return true;
+   }
 
-		int resultat = scanner(robot, capteur, liste);
-		System.out.println("Code scan : " + resultat
-		        + " | mesures : " + liste.size());
-		avecPalet = false;
+   // Direction correspondant au debut du scan.
+   int capDepartScan = robot.getBoussole();
 
-		if (resultat != OK
-				|| liste.isEmpty()
-				|| Button.ESCAPE.isDown()) {
-			return false;
-		}
+   ArrayList<Float> liste = new ArrayList<Float>();
+   int resultat = scanner(robot, capteur, liste);
 
-		float[] tab = new float[liste.size()];
+   System.out.println("Code scan : " + resultat
+           + " | mesures : " + liste.size());
 
-		for (int i = 0; i < liste.size(); i++) {
-			tab[i] = liste.get(i);
-		}
+   if (resultat != OK
+           || liste.isEmpty()
+           || Button.ESCAPE.isDown()) {
+       return false;
+   }
 
-		ArrayList<Integer> candidats = detecterTousLesPalets(tab);
-		System.out.println("Palets avant filtre : " + candidats);
-		if (ignorerArriere) {
-			for (int k = candidats.size() - 1; k >= 0; k--) {
-				float angle =
-						((float) candidats.get(k) / tab.length) * 360.0f;
+   float[] tab = new float[liste.size()];
 
-				if (angle > 120 && angle < 240) {
-					candidats.remove(k);
-				}
-			}
-		}
-		System.out.println("Palets apres filtre : " + candidats);
+   for (int i = 0; i < liste.size(); i++) {
+       tab[i] = liste.get(i);
+   }
 
-		int indexPalet = trouverPaletPlusProche(tab, candidats);
+   ArrayList<Integer> candidats = detecterTousLesPalets(tab);
 
-		if (indexPalet < 0 || Button.ESCAPE.isDown()) {
-			return false;
-		}
+   System.out.println("Palets avant filtre : " + candidats);
 
-		float anglePalet =
-				((float) indexPalet / tab.length) * 360.0f;
+   if (ignorerArriere) {
+       for (int k = candidats.size() - 1; k >= 0; k--) {
+           float angle =
+                   ((float) candidats.get(k) / tab.length) * 360.0f;
 
-		if (anglePalet < 180) {
-			robot.tournerG((int) anglePalet);
-		} else {
-			robot.tournerD(360 - (int) anglePalet);
-		}
+           if (angle > 120 && angle < 240) {
+               candidats.remove(k);
+           }
+       }
+   }
 
-		System.out.println("Cible : index=" + indexPalet
-		        + " | distance=" + tab[indexPalet] * 100 + " cm"
-		        + " | angle=" + anglePalet);
+   System.out.println("Palets apres filtre : " + candidats);
 
-		boolean resultatCentrage = centrerEtAvancer(tab[indexPalet]);
+   while (!candidats.isEmpty() && !Button.ESCAPE.isDown()) {
+       int indexPalet = trouverPaletPlusProche(tab, candidats);
 
-		System.out.println("Resultat centrage : " + resultatCentrage);
-		System.out.println("Avec palet : " + avecPalet);
+       if (indexPalet < 0) {
+           return false;
+       }
 
-		return resultatCentrage && avecPalet;
-	}
+       // Retire ce candidat pour ne pas le retester ensuite.
+       candidats.remove(Integer.valueOf(indexPalet));
+
+       float anglePalet =
+               ((float) indexPalet / tab.length) * 360.0f;
+
+       // Le scan tourne a gauche : son angle diminue la boussole.
+       int capCible = ((capDepartScan - Math.round(anglePalet))
+               % 360 + 360) % 360;
+
+       // Rotation depuis la direction ACTUELLE du robot.
+       int ecartDroite =
+               (capCible - robot.getBoussole() + 360) % 360;
+
+       System.out.println("Cible : index=" + indexPalet
+               + " | distance=" + tab[indexPalet] * 100 + " cm"
+               + " | angle scan=" + anglePalet);
+
+       if (ecartDroite > 180) {
+           robot.tournerG(360 - ecartDroite);
+       } else if (ecartDroite > 0) {
+           robot.tournerD(ecartDroite);
+       }
+
+       if (Button.ESCAPE.isDown()) {
+           return false;
+       }
+
+       deplacementPendantApproche = false;
+
+       boolean resultatCentrage =
+               centrerEtAvancer(tab[indexPalet]);
+
+       System.out.println("Resultat centrage : " + resultatCentrage);
+       System.out.println("Avec palet : " + avecPalet);
+
+       if (resultatCentrage && avecPalet) {
+           return true;
+       }
+
+       if (Button.ESCAPE.isDown()) {
+           return false;
+       }
+
+       if (deplacementPendantApproche) {
+           System.out.println(
+                   "Robot deplace : nouveau scan necessaire.");
+           return false;
+       }
+
+       System.out.println(
+               "Candidat rejete : essai du suivant.");
+   }
+
+   System.out.println("Aucun candidat restant.");
+   return false;
+}
 
 	// ---------------------- Detecter tous les palets ----------------------
 
