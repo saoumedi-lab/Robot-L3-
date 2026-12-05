@@ -152,20 +152,6 @@ public class Action {
 	 * correction) et met à jour la boussole.
 	 */
 
-	public void courbeS(boolean versDroite, int angle, double rayonMm) {
-		if (rotationAsyncEnCours) {
-			stop();
-		}
-		final double CORRECTION = 0.88;    
-		int sens = versDroite ? 1 : -1;     // même idée que tournerD : on part vers la droite si true
-		pilot.setLinearSpeed(400);
-		// 1re courbe : le robot s'écarte (il se met en biais de "angle" degrés)
-		pilot.arc(sens * rayonMm, CORRECTION * angle);
-		// 2e courbe : même arc dans l'autre sens, le robot se redresse
-		pilot.arc(-sens * rayonMm, CORRECTION * angle);
-		// pas de ajouterboussole : le robot finit avec le même cap qu'au départ
-	}
-
 	public void tournerD(int angle) {
 		stop();
 		pilot.setAngularSpeed(100);
@@ -316,6 +302,5 @@ public class Action {
 		pilot.arc(-sens * rayonMm, CORRECTION * angle);
 		// pas de ajouterboussole : le robot finit avec le même cap qu'au départ
 	}
-
-
+	
 }
