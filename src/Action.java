@@ -173,11 +173,11 @@ public class Action {
 	/*
 	 * Lance une rotation vers la gauche d'un angle donné sans bloquer l'exécution du programme.
 	 */
-	public void asyncTournerG(int angle) {
+	public void asyncTournerG(int angle, int vitesseAngulaire) {
 		stop();
 		dernierAngleRotation = 0;
 
-		pilot.setAngularSpeed(100);
+		pilot.setAngularSpeed(vitesseAngulaire);
 		pilot.rotate(-COEFFICIENT_ROTATION_ASYNC * angle, true);
 		rotationAsyncEnCours = true;
 	}
@@ -185,15 +185,15 @@ public class Action {
 	/*
 	 * Lance une rotation vers la droite d'un angle donné sans bloquer l'exécution du programme.
 	 */
-	public void asyncTournerD(int angle) {
+	public void asyncTournerD(int angle, int vitesseAngulaire) {
 		stop();
 		dernierAngleRotation = 0;
 
-		pilot.setAngularSpeed(100);
+		pilot.setAngularSpeed(vitesseAngulaire);
 		pilot.rotate(COEFFICIENT_ROTATION_ASYNC * angle, true);
 		rotationAsyncEnCours = true;
-	} 
-
+	}
+	
 	public void stop() {
 		// Lecture avant stop(), qui peut modifier les informations du mouvement.
 		terminerRotationAsync();
