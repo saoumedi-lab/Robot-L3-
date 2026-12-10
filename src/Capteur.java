@@ -11,7 +11,11 @@ import lejos.utility.Delay;
 import lejos.hardware.port.SensorPort;
 import lejos.hardware.sensor.EV3UltrasonicSensor;
 
-
+/**
+* Gère l'initialisation, lalecture et la fermeture des capteurs du robotEV3:
+* capteur de pression (port S3), capteur de couleur RGB (port S2) et 
+* capteur à ultrason (port S4).
+*/
 public class Capteur {
 
 	// ==========================================
@@ -27,7 +31,7 @@ public class Capteur {
     // Le mode de lecture du capteur (le cptr prend pas de mesures) 
     SampleProvider modePression; 
 
-    // peu importe ce que le cptr mesure, il renvoie les données en un tableau de décimaux 
+    // Tableau recevent les valeurs décimales retournées par le capteur
     float[] echantillonPression;
 
 	// ==========================================
@@ -39,17 +43,16 @@ public class Capteur {
 	// Le capteur de couleur physique
 	private EV3ColorSensor capteurCouleur;
 
-	//fait la moyenne de plusieurs mesure à chaque lecture
+	// Fait la moyenne de plusieurs mesure à chaque lecture
 	private SampleProvider moyenne;
 
-	// Tableau qui reçoit la mesure: rouge = [0], vert = [1], bleu = [2]
+	// Tableau qui reçoit la mesure RGB: rouge = [0], vert = [1], bleu = [2]
 	private float[] mesure;
 
 	// Noms des couleurs reconnues 
 	private final String[] noms = {"fond", "blanc", "vert", "bleu", "rouge", "noir", "jaune"};
 
 	// Valeurs R, G, B d chaque surface
-	// remplacer nbr par valeur qu'on va mesurer
 	private final float[][] references = {
 		{0.07f, 0.087f, 0.082f}, // fond
 		{0.19f, 0.19f, 0.18f}, // blanc
@@ -60,45 +63,32 @@ public class Capteur {
 		{0.166f, 0.154f, 0.043f}  // jaune
 	};
 
-	//distance max acceptée entre ce que voit le capteur et une reference, au-delà la couleur est considérée comme inconnue
+	// Distance max acceptée entre ce que voit le capteur et une reference
 	private final static float ERREUR = 0.05f;
 
-    // Initialisation dans le constructeur de la classe
+   /**
+	* Initialise le capteur de pression sur le port S3 (mode {@code "Touch"})
+	* et le capteur de couleur sur le port S2 (mode RGB avec filtre moyenneur).
+	*/
     public Capteur() {
 
 	// ==========================================
     // ===    PARTIE CAPTEUR DE PRESSION      ===
     // ==========================================
 		
-        // le cptr pression est branché sur le port S3 
         portPression = LocalEV3.get().getPort("S3"); 
-
-        // crée le capteur pression et l'associer le cptr au port choisi
         capteurPression = new EV3TouchSensor(portPression);
-
-        // extraction du mode "Touch" du cptr pour savoir si le capteur est pressé ou non
         modePression = capteurPression.getMode("Touch");
-        
-        // initialisation du tableau avec la taille exacte demandée par le mode
         echantillonPression = new float[modePression.sampleSize()];
 
 	// ==========================================
     // ===     PARTIE CAPTEUR DE COULEUR      ===
     // ==========================================
 
-		// le cptr couleur est branché sur le port S2
 		portCouleur = LocalEV3.get().getPort("S2");
-
-		// associer le cptr au port choisi
 		capteurCouleur = new EV3ColorSensor(portCouleur);
-
-		// allume la lumiere du capteur
 		capteurCouleur.setFloodlight(Color.WHITE);
-
-		// mode RGB, la moyenne de 2 mesures à chaque lecture
 		moyenne = new MeanFilter(capteurCouleur.getRGBMode(), 2);
-
-		// crée un tableau qui reçoit les mesures (R, G et B)
 		mesure = new float[moyenne.sampleSize()];
     }
 
