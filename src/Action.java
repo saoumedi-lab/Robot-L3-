@@ -9,7 +9,7 @@ import lejos.utility.Delay; //testc
 
 
 
-/*
+/**
  *Gère l'ensemble des déplacements, rotations, capteurs de direction et
  *actions de la pince du robot.
  */
@@ -22,7 +22,7 @@ public class Action {
 	private MovePilot pilot ;
 	private int boussole = 0;
 	private final EV3LargeRegulatedMotor moteurPince;
-	private boolean pinceOuverte = false;               // la pince doit être fermée au lancement du programme
+	private boolean pinceOuverte = false; // la pince doit être fermée au lancement du programme
 	private final int VITESSE_OUVERTURE = 800;
 	private final int ANGLE_OUVERTURE = 1300;
 	private final int POSITION_SERRAGE_PALET = 98;
@@ -31,8 +31,8 @@ public class Action {
 	private EV3LargeRegulatedMotor m1;
 	private EV3LargeRegulatedMotor m2;
 
-	/*
-	 *Initialise le robot avec les moteurs dur les ports
+	/**
+	 *Initialise le robot avec les moteurs sur les ports
 	 *{@link MotorPort#C} (gauche) et {@link MotorPort#B} (droit), et la pince
 	 * sur le port {@link MotorPort#A}.
 	 */
@@ -40,11 +40,12 @@ public class Action {
 		this(MotorPort.C,MotorPort.B);
 	}
 
-
-	/*
+	/**
 	 *initialise le châssis, le {@link MovePilot} et le moteur de la pince 
 	 *sur les ports indiqués.
 	 *la pince est considérée comme fermée et vide au démarrage.
+	 *@param mG port moteur de la roue gauche 
+	 *@param mD port moteur de la roue droite
 	 */
 
 	public Action(Port mG, Port mD) {
