@@ -58,9 +58,11 @@ public class Action {
 		Wheel motorG = WheeledChassis.modelWheel(m1, 56).offset(-60);
 		Wheel motorD = WheeledChassis.modelWheel(m2, 56).offset(60);
 
-		chassis = new WheeledChassis(new Wheel[]{ motorG, motorD }, WheeledChassis.TYPE_DIFFERENTIAL);// traduit des centimetres ou des degres geometriques en tours de moteur reels.
-
-		pilot = new MovePilot(chassis);//calcule automatiquement la vitesse et le nombre de tours exacts que chaque moteur doit effectuer
+		// traduit des centimétres ou des degrés géométriques en tours de moteur réels
+		chassis = new WheeledChassis(new Wheel[]{ motorG, motorD }, WheeledChassis.TYPE_DIFFERENTIAL);
+		
+		//calcule automatiquement la vitesse et le nombre de tours exacts que chaque moteur doit effectuer
+		pilot = new MovePilot(chassis);
 	}
 
 	
@@ -69,12 +71,19 @@ public class Action {
 	// ==========================================
 	private boolean rotationAsyncEnCours = false;
 	private final double COEFFICIENT_ROTATION_ASYNC = 0.89;
+
+	/**
+	*Retourne l'orientation actuelle du robot enregistrée par la boussole logicielle
+	*
+	*@return l'angle courant en degrés, compris entre 0 et 359
+	*/
 	public int getBoussole() {
 		return boussole;
 	}
 
 	/**
-	 * Actualise la boussole à partir de la rotation mesurée par le pilote.
+	 * Actualise la boussole à partir de la rotation mesurée par le pilote
+	 *lorsqu'une rotation asynchrone est en cours, puis désactive l'état asynchrone.
 	 */
 	private void terminerRotationAsync() {
 		if (!rotationAsyncEnCours) {
@@ -83,7 +92,7 @@ public class Action {
 
 		double angleLu = pilot.getMovement().getAngleTurned();
 
-		// Conserve la derniere mesure si la lecture finale revient a zero.
+		// Conserve la dernière mesure si la lecture finale revient à zéro.
 		if (angleLu != 0) {
 			dernierAngleRotation = angleLu;
 		}
@@ -96,7 +105,12 @@ public class Action {
 	}
 
 	// ----------------------------- Gestion Boussole -----------------------------
-	//Met à jour l'boussole et la garde entre 0 et 360 degrés
+	/**
+	*Met à jour l'orientation de la boussole en ajoutant une variation d'angle
+	*et maintient le résultat entre 0 et 360 degrés.
+	*
+	*@param deltaAngle variation d'angle en degrés 
+	*/
 	public void ajouterboussole(int deltaAngle) {
 		boussole = ((boussole + deltaAngle) % 360 + 360) % 360;
 	}
@@ -107,7 +121,11 @@ public class Action {
 	// ==========================================
 
 	/*
-	 *Fait avancer le robot d'une distance donnée en centimètres.
+	 *Fait avancer le robot d'une distance donnée en centimètres à une vitesse 
+	 *spécifié. Interrompt toute rotaion asynchrone en cours avant le déplacement.
+	 *
+	 *@param d distance à parcourir en centimètres
+	 *@param v vitesse linéaire appliquée au pilote
 	 */
 	public void avancer(double d, int v) {
 		if (rotationAsyncEnCours) {
@@ -118,8 +136,11 @@ public class Action {
 		pilot.travel(d * 10);
 	}
 
-	/*
+	/**
 	 *Fait avancer le robot en continu à la vitesse indiquée.
+	 *Interrompt toute rotation asynchrone en cours avant de démarrer l'avance continue.
+	 *
+	 *@param  speed vitesse linéaire continue à appliquer
 	 */
 	public void avancerSansFin(int speed) {
 		if (rotationAsyncEnCours) {
@@ -133,8 +154,11 @@ public class Action {
 		}
 	}
 
-	/*
+	/**
 	 * Fait reculer le robot d'une distance donnée en centimètres.
+	 *Interrompt toute rotation asynchrone en cours avant le recul.
+	 *
+	 *@param d distance de recul en centimètres
 	 */
 	public void reculer(double d) {
 		if (rotationAsyncEnCours) {
