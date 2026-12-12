@@ -4,7 +4,7 @@ Ce dossier regroupe l'ensemble des documents produits dans le cadre du projet **
 
 ## Historique et dates de dépôt des livrables
 
-> **Note :** Les fichiers ayant été regroupés dans ce répertoire `livrables/` en fin de projet, la date affichée par GitHub correspond à leur réorganisation ou mise à jour. Le tableau ci-dessous indique les dates réelles de dépôt initial (traçables dans l'historique des *commits* du dépôt) :
+> **Note :** Les fichiers ayant été regroupés dans ce répertoire `livrables/` en fin de projet, la date affichée par GitHub correspond à leur réorganisation ou mise à jour. Le tableau ci-dessous indique les dates réelles de dépôt initial :
 
 | Livrable | Fichier | Date de dépôt initial | Statut / Remarque |
 | :--- | :--- | :--- | :--- |
