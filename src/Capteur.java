@@ -96,12 +96,15 @@ public class Capteur {
     // ===    PARTIE CAPTEUR DE PRESSION      ===
     // ==========================================
 
-	// renvoie true si le cptr est pressé
+	/**
+	* Indique si le capteur de pression est actuellemnt activé.
+	*
+	* @return {@code true} si le capteur est pressé (valeur {@code 1.0}),
+	* 		  {@code false} sinon.
+	*/
     public boolean detecterPression() { 
-        // le cptr prend la mesure et la range dans le tableau
-        modePression.fetchSample(echantillonPression, 0); 
-		
-        // Renvoie true si la valeur à l'index 0 vaut 1.0 (activé)
+        // Récupère la mesure courante dans le tableau
+        modePression.fetchSample(echantillonPression, 0);
         return echantillonPression[0] == 1.0f; 
     }
 
@@ -109,45 +112,47 @@ public class Capteur {
     // ===     PARTIE CAPTEUR DE COULEUR      ===
     // ==========================================
 
-	// calcul la distance entre deux couleur c1 et c2
-	// plus le resultat est peit, plus les deux couleurs se ressemble
-		public float distanceClr (float[] c1, float[] c2) {
+	/**
+	* Calcule la distance entre deux triplets de couleurs RGB.
+	* PLus la valeur est faibe, plus les deux couleurs sont proches.
+	*
+	* @param c1 premier triplet RGB
+	* @param c2 deuxieme triplet RGB
+	* @return la distance entre {@code c1} et {@code c2}
+	*/
+	public float distanceClr (float[] c1, float[] c2) {
 
 			float dr = c1[0]-c2[0];//ecart sur le rouge
 			float dg = c1[1]-c2[1];//ecart sur le vert
 			float db = c1[2]-c2[2];//ecart sur le bleu
-
-			// les carrés donnes les écarts positifs, la racine donne la distance
 			return (float) Math.sqrt(dr*dr+dg*dg+db*db);
 		} 
 
 
-		// renvoi le nom de la couleur sous le cptr
-		public String getCouleur() {
-			// realise 2 mesure, la moyenne est rangé dans le tableau "mesure"
+	/**
+	* Identifie la coleur détéctée par le capteur en le comparant aux référence RGB connue.
+	* @return le nom de la couleur correspondant, ou {@code "inconnu"} si la distance minimum
+	*		  dépasse le seuil d'erreur autorisé
+	*/
+	public String getCouleur() {
+			
 			moyenne.fetchSample(mesure, 0);
+		
+			// Recherche la référence la plus proche de la mesure courante
+			int meilleur = 0;
+			float plusPetite=distanceClr(mesure,references[0]);
 
-			// cherche la reference le plus proche de la mesure
-			int meilleur = 0;// numero de référence gagnante pour l'instant 
-			float plusPetite=distanceClr(mesure,references[0]);// sa distance avec la mesure
-
-			// On teste chaque référence 
 			for (int i = 1 ; i < noms.length; i++) {
 				float d=distanceClr(mesure,references[i]);
-
-				// si cette reference est plus proche que la meilleure trouvé, alors elle la remplace
 				if (d < plusPetite) {
 					plusPetite = d;
 					meilleur = i;
 				}
 			}
-			// si la meilleur référence est superieur à l'erreur (trop loin de la mesure), alors la couleur est inconnue 
 			if (plusPetite > ERREUR) {
 				return "inconnu";
 			}
-
-			// sinon on renvoie le nom de la référence gagnante
-			return noms [meilleur];
+		return noms [meilleur];
 		}
 
 
@@ -155,30 +160,35 @@ public class Capteur {
     // ===     PARTIE CAPTEUR DE DISTANCE     ===
     // ==========================================
 
-	 // déclare que le capteur d'ultrason a pour nom cs, il est créé des la création de l'objet, sur le port S4
     private EV3UltrasonicSensor cs = new EV3UltrasonicSensor(SensorPort.S4);
 
-	
-	// renvoie la distance entre le cptr et l'obstacle devant lui
+	/**
+	* Mesure la distance entre le capteur à ultrason et l'obstacle situé devant.
+	*
+	* @return la distance mesurée en mètres
+	*/
 	public float distance() {
 		 SampleProvider distance = cs.getDistanceMode();
-		    // tableau pour recevoir la mesure
 		    float[] mesure = new float[1];
-		    // il mesure, puis range dans le tableau
 		    distance.fetchSample(mesure, 0);
-		    // renvoie la distance mesurée
 		    return mesure[0];
 	}
 
-
-	// ferme les 3 capteurs 
+	/**
+	* Ferme les trois capteurs (couleur, pression et ultrasons)
+	*/
 	public void fermer() {
 		capteurCouleur.close();
 		 capteurPression.close();
    		 cs.close();
 	}
 
-	
+	/**
+	* Programme de test en boucle affichant l'état du capteru de pression et le couleur
+	* détecté jusqu'a l'appui sur le bouton Echap ({@link Boutton#ESCAPE}
+	*
+	* @param args argument de la ligne de commande (non utilisé)
+	*/
 	public static void main(String[] args) {
 	System.out.println("Allumage des capteurs...");
         Capteur monCapteur = new Capteur();
