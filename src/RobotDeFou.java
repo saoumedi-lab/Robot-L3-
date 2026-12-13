@@ -3,6 +3,13 @@ import java.util.ArrayList;
 import lejos.hardware.Button;
 import lejos.utility.Delay;
 
+/* 
+* Classe principale de décision et de coordination du robot autonome
+* Boucle perception-action du robot lors des phases de qualification et des matchs en 1 vs 1 
+* Durée réglementaire de 2 min 30 
+* Réaliser le balayage de l'arène par capteur ultrason, filtrer les données pour localiser les palets et séléctionner la cible la plus proche
+* Recentrage du robot vers les palets et dépôt des palets dans la zone d'en-but adverse.
+*/
 public class robotDeFou {
 
 	private static Action robot;
