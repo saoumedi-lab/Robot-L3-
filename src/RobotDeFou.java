@@ -1116,7 +1116,7 @@ robot.stop();
 	 *
 	 * @param args arguments de la ligne de commande (non utilisés)
 	 */
-	
+	// main avec automate pour les qualifications
 		public static void main(String[] args) {
 		   Action action = new Action();
 		   Capteur capteurs = new Capteur();
@@ -1149,33 +1149,148 @@ robot.stop();
 		       capteurs.fermer();
 		   }
 		}
-
+// main sans automate pour la competition 
 		/*public static void main(String[] args) {
-		   Action action = new Action();
-		   Capteur capteurs = new Capteur();
 
-		   initialiser(action, capteurs);
-		   avecPalet = false;
+		Action action = new Action();
 
-		   try {
-		       System.out.println("TEST : automate premiers palets.");
-		       System.out.println("Pince fermee et vide au depart.");
-		       System.out.println("Robot dans sa position de depart.");
-		       System.out.println("ENTER pour commencer.");
+		Capteur capteurs = new Capteur();
 
-		       Button.ENTER.waitForPressAndRelease();
+		initialiser(action, capteurs);
 
-		       if (!Button.ESCAPE.isDown()) {
-		           automatePremiersPalets();
-		       }
+		avecPalet = false;
 
-		       System.out.println("Fin de l'automate.");
+		try {
 
-		   } finally {
-		       action.stop();
-		       capteurs.fermer();
-		   }
-		}*/
+			System.out.println("=== DEPART MATCH ===");
+
+			System.out.println("GAUCHE (<) : camp gauche");
+
+			System.out.println("ENTER      : camp milieu");
+
+			System.out.println("DROITE (>) : camp droite");
+
+			System.out.println("ECHAP      : annuler");
+
+			int bouton = Button.waitForAnyPress();
+
+			if (bouton == Button.ID_ESCAPE) {
+
+				return;
+
+			}
+
+			// Chrono global de match (2 min 29 = 149 000 ms)
+
+			final long debutMatch = System.currentTimeMillis();
+
+			final long DUREE_MATCH_MS = 149000L;
+
+			Thread chronoMatch = new Thread(new Runnable() {
+
+				public void run() {
+
+					int dernierPalier = 0;
+
+					while (true) {
+
+						long ecouleMs = System.currentTimeMillis() - debutMatch;
+
+						int ecouleSec = (int) (ecouleMs / 1000L);
+
+						if (ecouleSec > dernierPalier && (ecouleSec % 15 == 0 || ecouleSec >= 145)) {
+
+							dernierPalier = ecouleSec;
+
+							System.out.println("[CHRONO] " + ecouleSec + "s / 149s");
+
+						}
+
+						if (ecouleMs >= DUREE_MATCH_MS) {
+
+							System.out.println("[CHRONO] Fin du match -> ARRET !");
+
+							Thread stopUrgence = new Thread(new Runnable() {
+
+								public void run() {
+
+									robot.stop();
+
+								}
+
+							});
+
+							stopUrgence.setDaemon(true);
+
+							stopUrgence.start();
+
+							Delay.msDelay(150);
+
+							System.exit(0);
+
+						}
+
+						Delay.msDelay(100);
+
+					}
+
+				}
+
+			});
+
+			chronoMatch.setDaemon(true);
+
+			chronoMatch.start();
+
+			// 1. Sequence d'ouverture (1er palet + courbeS + 1er scan/prise)
+
+			debut(bouton);
+
+			if (Button.ESCAPE.isDown()) {
+
+				return;
+
+			}
+
+			// 2. Si le scan de fin de debut() a attrape un 2e palet, on va le deposer
+
+			if (avecPalet) {
+
+				System.out.println("Depose du 2e palet...");
+
+				revenirAxe();
+
+				if (Button.ESCAPE.isDown()) {
+
+					return;
+
+				}
+
+				deposerPalet();
+
+			}
+
+			if (Button.ESCAPE.isDown()) {
+
+				return;
+
+			}
+
+			// 3. Recherche et depose en boucle jusqu'a la fin du chrono
+
+			chercherPaletsApresDebut();
+
+		} finally {
+
+			action.stop();
+
+			capteurs.fermer();
+
+			System.out.println("Fin du programme.");
+
+		}
+
+	} */
 		}
 
 
