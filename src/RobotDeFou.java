@@ -3,13 +3,11 @@ import java.util.ArrayList;
 import lejos.hardware.Button;
 import lejos.utility.Delay;
 
-/* 
-* Classe principale de décision et de coordination du robot autonome
-* Boucle perception-action du robot lors des phases de qualification et des matchs en 1 vs 1 
-* Durée réglementaire de 2 min 30 
-* Réaliser le balayage de l'arène par capteur ultrason, filtrer les données pour localiser les palets et séléctionner la cible la plus proche
-* Recentrage du robot vers les palets et dépôt des palets dans la zone d'en-but adverse.
+/**
+* Coordonne les capteurs et les actions du robot pour scanner l'arène,
+* localiser les palets, les saisir et les déposer dans la zone adverse.
 */
+
 public class robotDeFou {
 
 	private static Action robot;
@@ -20,12 +18,31 @@ public class robotDeFou {
 	private static final int ARRET_BOUTON = 1;
 	private static final int ARRET_CONTACT = 2;
 
+/** 
+ * Initialise les références vers les modules de déplacement et de capteurs.
+ *
+ * @param action gestionnaire des moteurs et déplacements du robot
+ * @param capteurs gestionnaire des capteurs du robot
+ */
+
 	public static void initialiser(Action action, Capteur capteurs) {
 		robot = action;
 		capteur = capteurs;
 	}
 
 	// ----------------------------- Scanner -----------------------------
+
+	/**
+	 * Effectue une rotation complète de 360 degrés vers la gauche en mesurant
+	 * les distances par le capteur à ultrasons.
+	 *
+	 * @param robot   instance permettant de piloter la rotation
+	 * @param capteur instance permettant de lire la distance et la pression
+	 * @param liste   liste remplie avec les distances mesurées en mètres
+	 * @return {@code OK} (0) si le tour complet s'est terminé normalement,
+	 *         {@code ARRET_BOUTON} (1) en cas d'appui sur ESCAPE,
+	 *         {@code ARRET_CONTACT} (2) en cas de détection de pression
+	 */
 
 	public static int scanner(
 			Action robot,
@@ -63,11 +80,26 @@ public class robotDeFou {
 	}
 
 	// ----------------------------- Analyser -----------------------------
-
+	
+    /**
+	 * Lance un cycle complet de recherche et de prise d'un palet sur 360 degrés.
+	 *
+	 * @return {@code true} si un palet a été saisi (ou est déjà tenu), {@code false} sinon
+	 */
+	
 	public static boolean analyser() {
-return analyser(false);
+		return analyser(false);
 }
 
+	/**
+	 * Scanne l'environnement, identifie les palets candidats, s'oriente vers le
+	 * plus proche et tente de le saisir.
+	 *
+	 * @param ignorerArriere {@code true} pour ignorer les détections situées derrière
+	 *                       le robot (entre 120 et 240 degrés)
+	 * @return {@code true} si un palet a été récupéré avec succès, {@code false} sinon
+	 */
+	
 public static boolean analyser(boolean ignorerArriere) {
    // Ne pas rechercher un nouveau palet si on en transporte deja un.
    if (avecPalet) {
@@ -178,7 +210,16 @@ public static boolean analyser(boolean ignorerArriere) {
 }
 
 	// ---------------------- Detecter tous les palets ----------------------
-
+	
+   /**
+	 * Filtre un tableau de distances issues d'un balayage pour isoler les groupes
+	 * de mesures correspondant à des palets (distance entre 15 et 95 cm, largeur
+	 * de 4 à 10 mesures et décrochage visible sur les bords).
+	 *
+	 * @param tabOriginal tableau des distances brutes mesurées en mètres
+	 * @return la liste des indices centraux des palets détectés
+	 */
+	
 	public static ArrayList<Integer> detecterTousLesPalets(
 			float[] tabOriginal) {
 
@@ -268,7 +309,15 @@ public static boolean analyser(boolean ignorerArriere) {
 	}
 
 	// ---------------------- Trouver le palet le plus proche ----------------------
-
+	
+	/**
+	 * Recherche parmi les indices candidats celui qui correspond au palet le
+	 * plus proche du robot.
+	 *
+	 * @param tabOriginal tableau des distances 
+	 * @param candidats   liste des indices des palets détectés
+	 * @return l'indice du palet le plus proche, ou -1 si la liste est vide
+	 */
 	public static int trouverPaletPlusProche(
 			float[] tabOriginal,
 			ArrayList<Integer> candidats) {
@@ -294,7 +343,15 @@ public static boolean analyser(boolean ignorerArriere) {
 	}
 
 	// ---------------------- Centrer et avancer ----------------------
-
+	
+	/**
+	 * Avance progressivement vers le palet cible en effectuant des micro-balayages
+	 * réguliers pour corriger l'alignement avant la saisie finale.
+	 *
+	 * @param distPalet distance initiale estimée jusqu'au palet 
+	 * @return {@code true} si le palet a été attrapé, {@code false} si le palet
+	 *         est perdu ou si le temps limite est dépassé
+	 */
 	
 public static boolean centrerEtAvancer(float distPalet) {
 final float DISTANCE_FIN = 0.30f;
@@ -378,7 +435,16 @@ robot.stop();
 }
 
 	// ---------------------- Sonde droite-gauche ----------------------
-
+	
+	/**
+	 * Effectue un balayage local de {@code -angleMax} à {@code +angleMax} degrés
+	 * autour de l'axe courant pour recentrer le robot sur le palet attendu.
+	 *
+	 * @param distAttendue distance approximative du palet en mètres
+	 * @param angleMax     demi-amplitude du balayage latéral en degrés
+	 * @return la distance minimale mesurée jusqu'au palet recentré en mètres,
+	 *         ou -1 si le palet n'est pas retrouvé
+	 */
 	private static float sondeDroiteGauche(
 			float distAttendue,
 			int angleMax) {
@@ -514,6 +580,11 @@ robot.stop();
 
 	// ---------------------- Avancer et prendre un palet ----------------------
 
+	/**
+	 * Ouvre la pince, avance jusqu'à la détection d'un contact par le capteur
+	 * de pression puis referme la pince sur le palet.
+	 */
+	
 	public static void avancerEtPrendrePalet() {
 		try {
 			robot.ouvrirPince();
@@ -545,6 +616,14 @@ robot.stop();
 
 	// ----------------------------- Debut -----------------------------
 
+	/**
+	 * Exécute la séquence d'ouverture en match : saisit le premier palet face
+	 * au robot, contourne le centre par une courbe en S selon le bouton pressé,
+	 * dépose le palet dans la zone adverse puis lance la recherche autonome.
+	 *
+	 * @param bouton identifiant du bouton pressé au démarrage (détermine le côté de l'esquive)
+	 */
+	
 	public static void debut(int bouton) {
 	avancerEtPrendrePalet();
 
@@ -570,6 +649,11 @@ robot.stop();
 
 	// ---------------------- Revenir a l'axe ----------------------
 
+	/**
+	 * Réoriente le robot vers le cap 0° (face à la zone d'en-but adverse) par
+	 * la rotation la plus courte d'après la boussole.
+	 */
+	
 	public static void revenirAxe() {
 		int cap = robot.getBoussole();
 
@@ -581,7 +665,12 @@ robot.stop();
 	}
 
 	// ---------------------- Deposer un palet ----------------------
-
+	
+	/**
+	 * Avance jusqu'à détecter la ligne blanche au sol (ou jusqu'au délai limite),
+	 * avance légèrement dans la zone d'en-but, ouvre la pince puis recule et
+	 * referme la pince.
+	 */
 	public static void deposerPalet() {
 		long limite = System.currentTimeMillis() + 10000;
 
@@ -605,7 +694,12 @@ robot.stop();
 	}
 
 	// ---------------------- Face au terrain ----------------------
-
+	
+	/**
+	 * Oriente le robot vers le cap 180° (face au terrain, dos à l'en-but adverse)
+	 * afin de préparer un nouveau balayage.
+	 */
+	
 	public static void faceAuTerrain() {
 		int ecart = (180 - robot.getBoussole() + 360) % 360;
 
@@ -618,6 +712,13 @@ robot.stop();
 
 	// ---------------------- Recuperer les palets ----------------------
 
+	/**
+	 * Enchaîne la recherche, la prise et le dépôt des palets jusqu'a la
+	 * fin du temps indiquée ou après trois échecs consécutifs.
+	 *
+	 * @param fin temps limite d'exécution en millisecondes
+	 */
+	
 	public static void recupererLesPalets(long fin) {
 		int echecs = 0;
 
@@ -642,6 +743,11 @@ robot.stop();
 
 	// ---------------------- Surveiller les obstacles ----------------------
 
+	/**
+	 * Surveille en continu la distance frontale et arrête le robot dès qu'un
+	 * obstacle est détecté à moins de 20 cm ou en cas de mesure invalide.
+	 */
+	
 	public static void surveillerObstacle() {
 		final float distanceArret = 0.20f;
 
@@ -668,6 +774,15 @@ robot.stop();
 			robot.stop();
 		}
 	}
+
+	// ---------------------- chercherPaletsApresDebut ----------------------
+
+	/**
+	 * Boucle principale de recherche autonome : balaye le terrain, ramène chaque
+	 * palet trouvé dans l'en-but adverse et repositionne le robot après trois
+	 * tentatives infructueuses.
+	 */
+	
 	public static void chercherPaletsApresDebut() {
 	    int echecs = 0;
 
@@ -734,6 +849,12 @@ robot.stop();
 	        robot.stop();
 	    }
 	}
+
+	// ---------------------- FaireTrajet ----------------------
+	/**
+	 * Exécute un trajet prédéfini de contournement pour saisir et déposer un
+	 * premier palet puis se replacer face au terrain.
+	 */
 	
 	public static void faireTrajet() {
 	    
@@ -773,6 +894,12 @@ robot.stop();
 	    }
 	}
 
+	// ----------------------recupererPaletsRestants----------------------
+	/**
+	 * Oriente le robot vers le terrain puis lance la boucle de récupération
+	 * autonome des palets restants.
+	 */
+	
 	public static void recupererPaletsRestants() {
    try {
        // Oriente le robot vers le terrain, a l'oppose du but adverse.
@@ -785,6 +912,12 @@ robot.stop();
        robot.stop();
    }
 }
+	// -----------------------automatePremiersPalets----------------------
+	/**
+	 * Automate déterministe exécutant une séquence d'étapes pour
+	 * récupérer et déposer rapidement les trois premiers palets en qualification.
+	 */
+	
 	public static void automatePremiersPalets() {
 	    int etape = 1;
 
@@ -976,7 +1109,14 @@ robot.stop();
 
 
 	// ---------------------- Main : une seule prise ----------------------
-
+	/**
+	 * Point d'entrée principal du programme embarqué sur la brique EV3.
+	 * Initialise les modules, attend l'appui sur ENTER, lance la séquence des
+	 * premiers palets puis bascule sur la recherche autonome.
+	 *
+	 * @param args arguments de la ligne de commande (non utilisés)
+	 */
+	
 		public static void main(String[] args) {
 		   Action action = new Action();
 		   Capteur capteurs = new Capteur();
