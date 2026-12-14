@@ -5,7 +5,7 @@ Projet collectif a l'issu du cours d'introduction en Intelligence Artificielle d
 ---
 
 ## Stratégie et Fonctionnalités
-* **Séquence initiale (`automatePremiersPalets`) :** enchaînement d'actions calibrées (avancées, rotation, ouverture/fermeture de la pince, reculs) pour prendre et déposer les premiers palets en qualification, suivi de la récupération des palets restants (`recupererPaletsRestants'`).
+* **Séquence initiale (`automatePremiersPalets`) :** enchaînement d'actions calibrées (avancées, rotation, ouverture/fermeture de la pince, reculs) pour prendre et déposer les premiers palets en qualification, suivi de la récupération des palets restants (`recupererPaletsRestants`).
 *  **Balayage et filtrage (`scanner`, `detecterTousLesPalets`, `trouverPaletPlusProche`) :** rotation de 360° avec relevé des distances ultrasons, filtrage des cibles (distance entre 15 cm et 95 cm, largeur de 4 à 10 mesures et creux visible autour), choix du palet le plus proche et exclusion de la zone arrière après un dépôt.
 *  **Centrage et saisie (`centrerEtAvancer`, `sondeDroiteGauche`, `avancerEtPrendrePalet`) :** alignement sur le palet, avancée par petits pas avec balayages droite-gauche, ouverture de la pince, avancée jusqu'au contact (`S3`) et serrage.
 *  **Retour, dépôt et reprise (`revenirAxe`, `deposerPalet`) :** recalage de l'orientation, avancéé jusqu'à la ligne blanche au sol, ouverture de la pince pourdeposer palet, petit recul et fermeture de la pince, avec rotation ou repositionnement après trois échecs consécutifs.
@@ -29,6 +29,16 @@ Projet collectif a l'issu du cours d'introduction en Intelligence Artificielle d
 
 
 ## Matériel et Câblage
+
+ **Brique programmable :** LEGO Mindestroms EV3.
+ * **Moteurs (`Action.java`) :**
+   * **Port A :** moteur de la pince (`EV3LargeRegulatedMotor`).
+   * **Port B :** moteur roue droite (roues de 56mm).
+   * **Port C :** moteur roue gauche (roues de 56mm).
+ * **Capteurs (`Capteur.java`) :**
+   * **Port S2 :** capteur de couleur (`EV3ColorSensor`, éclairage blanc    activé, mode RGB moyenné).
+   * **Port S3 :** capteur de pression (`EV3TouchSensor`).
+   * **Port S4 :** capteur à ultrasons (`EV3UltrasonicSensor`, mesure de distance).
 
 
 
