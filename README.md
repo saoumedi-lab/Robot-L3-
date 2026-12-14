@@ -1,6 +1,6 @@
 # RobotDeFou — Robot Ramasseur de Palets (LEGO Mindstorms EV3)
 
-Projet collectif a l'issu du cours d'introduction en Intelligence Artificielle donné par le Prof D.PELLIER dans le cadre de LA L3 MIASHS à l'Université Grenoble Alpes.
+Projet collectif a l'issu du cours d'introduction à Intelligence Artificielle donné par le Prof D.PELLIER dans le cadre de la L3 MIASHS à l'Université Grenoble Alpes.
 
 ---
 
@@ -8,7 +8,7 @@ Projet collectif a l'issu du cours d'introduction en Intelligence Artificielle d
 * **Séquence initiale (`automatePremiersPalets`) :** enchaînement d'actions calibrées (avancées, rotation, ouverture/fermeture de la pince, reculs) pour prendre et déposer les premiers palets en qualification, suivi de la récupération des palets restants (`recupererPaletsRestants`).
 *  **Balayage et filtrage (`scanner`, `detecterTousLesPalets`, `trouverPaletPlusProche`) :** rotation de 360° avec relevé des distances ultrasons, filtrage des cibles (distance entre 15 cm et 95 cm, largeur de 4 à 10 mesures et creux visible autour), choix du palet le plus proche et exclusion de la zone arrière après un dépôt.
 *  **Centrage et saisie (`centrerEtAvancer`, `sondeDroiteGauche`, `avancerEtPrendrePalet`) :** alignement sur le palet, avancée par petits pas avec balayages droite-gauche, ouverture de la pince, avancée jusqu'au contact (`S3`) et serrage.
-*  **Retour, dépôt et reprise (`revenirAxe`, `deposerPalet`) :** recalage de l'orientation, avancéé jusqu'à la ligne blanche au sol, ouverture de la pince pourdeposer palet, petit recul et fermeture de la pince, avec rotation ou repositionnement après trois échecs consécutifs.
+*  **Retour, dépôt et reprise (`revenirAxe`, `deposerPalet`) :** recalage de l'orientation, avancée jusqu'à la ligne blanche au sol, ouverture de la pince pourdeposer palet, petit recul et fermeture de la pince, avec rotation ou repositionnement après trois échecs consécutifs.
 
 ---
 
@@ -31,7 +31,7 @@ Projet collectif a l'issu du cours d'introduction en Intelligence Artificielle d
 
 ## Matériel et Câblage
 
- **Brique programmable :** LEGO Mindestroms EV3.
+ **Brique programmable :** LEGO Mindstroms EV3.
  * **Moteurs (`Action.java`) :**
    * **Port A :** moteur de la pince (`EV3LargeRegulatedMotor`).
    * **Port B :** moteur roue droite (roues de 56mm).
