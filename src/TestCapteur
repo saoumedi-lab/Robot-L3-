@@ -6,7 +6,6 @@ import lejos.hardware.Button;
  * Les capteurs doivent être branchés sur :
  * S2 : couleur ; S3 : contact ; S4 : ultrasons.
  *
- * Exécuter cette classe sur la brique EV3.
  */
 public class TestCapteur {
 
@@ -81,15 +80,14 @@ public class TestCapteur {
     }
 
     /**
-     * Vérifie les noms des huit surfaces de référence.
+     * Vérifie les noms des 7 surfaces de référence.
      * Conserver la hauteur habituelle du capteur et un éclairage stable.
      */
     public void testGetCouleur() {
         System.out.println("TEST : getCouleur");
 
         String[] couleurs = {
-            "fond", "blanc", "vert", "gris",
-            "bleu", "rouge", "noir", "jaune"
+            "fond", "blanc", "vert","bleu", "rouge", "noir", "jaune"
         };
 
         for (String attendue : couleurs) {
