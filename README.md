@@ -18,6 +18,13 @@ Projet collectif a l'issu du cours d'introduction à Intelligence Artificielle d
 * **`RobotDeFou.java`** : machine à états : (`debut`, `chercherPaletsApresDebut`), algorithmes de traitement du signal ultrason (`scanner`, `detecterTousLesPalets`, `sondeDroiteGauche`) et chronomètre de ma
 * **`Action.java`** : partie matérielle pilotant le châssis (`MovePilot`), les rotations synchrones/asynchrones, la mise à jour de la boussole interne et les mouvements de la pince.
 * **`Capteur.java`** : initialisation et lecture des capteurs (distances en mètres, couleur au sol, état du bouton poussoir de la pince).
+  
+Les classes de test ci-dessous servent à vérifier certaines fonctionnalités séparément. Elles ne sont pas nécessaires à l’exécution du programme principal du robot.
+
+* **`TestAction.java`** : teste séparément différentes méthodes de Action, les déplacements, les rotations, l’arrêt et l’ouverture de la pince. Elle ne couvre pas toutes les fonctionnalités.
+* **`TestCapteur.java`** : teste séparément différentes méthodes de Capteur, qui vérifie les réponses fournies des capteurs.
+* **`TestRobotDeFou.java`** : teste séparément différentes méthodes de RobotDeFou, comme la détection et la récupération de palets. Cette classe reste incomplète et nécessite des corrections pour être exécutée.
+  
 
 ---
 
