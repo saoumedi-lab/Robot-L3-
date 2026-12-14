@@ -7,7 +7,7 @@ import lejos.utility.Delay;
  * localiser les palets, les saisir et les déposer dans la zone adverse.
  */
 
-public class Robotdefou {
+public class RobotDeFou {
 
 	private static Action robot;
 	private static Capteur capteur;
