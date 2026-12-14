@@ -1,279 +1,196 @@
-import java.util.ArrayList;
 import lejos.hardware.Button;
 
 /**
- * Tests de la classe Robotdefou.
+ * Tests manuels de la classe Capteur.
  *
- * Les tests sur tableaux ne commandent aucun moteur.
- * Exécuter un seul test physique par lancement du programme.
+ * Les capteurs doivent être branchés sur :
+ * S2 : couleur ; S3 : contact ; S4 : ultrasons.
+ *
  */
-public class TestRobotdefou {
+public class TestCapteur {
 
-    private Action action;
-    private Capteur capteurs;
+    private Capteur capteur = new Capteur();
 
-    /** Distances enregistrées pendant un scan, en mètres. */
-    private final float[] distancesTest = {
-        0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.45200002f, 0.45200002f, 0.46400002f, 0.48800004f,
-        0.48800004f, 1.4280001f, 1.9970001f, 1.4430001f,
-        1.4280001f, 1.4120001f, 0.38300002f, 0.36600003f,
-        0.36400002f, 0.37600002f, 0.393f, 0.393f,
-        0.393f, 0.393f, 0.393f, 0.393f,
-        0.64500004f, 0.64500004f, 0.64100003f, 0.648f,
-        0.64900005f, 0.64900005f, 0.47300002f, 0.45600003f,
-        0.448f, 0.448f, 0.44700003f, 0.47400004f,
-        0.49800003f, 0.49800003f, 0.49800003f, 0.49800003f,
-        0.49800003f, 0.49800003f, 0.49800003f, 0.384f,
-        0.372f, 0.35700002f, 0.34800002f, 0.347f,
-        0.34500003f, 0.34f, 0.34500003f, 0.34500003f,
-        0.347f, 0.34800002f, 0.35700002f, 0.36200002f,
-        0.37f, 0.38000003f, 0.397f, 0.42000002f,
-        0.437f, 0.437f, 1.406f, 1.393f,
-        1.393f, 1.393f, 1.393f, 1.393f,
-        1.393f, 1.393f, 1.393f
-    };
+    /**
+     * Vérifie les états relâché, appuyé, puis relâché
+     * du capteur de contact.
+     */
+    public void testDetecterPression() {
+        System.out.println("TEST : detecterPression");
 
-    /** Attend le placement du robot avant un test physique. */
-    private void attendreDepart() {
-        System.out.println("ENTER pour demarrer.");
+        System.out.println("Relache le contact puis appuie sur ENTER.");
+        Button.ENTER.waitForPressAndRelease();
+
+        boolean repos = capteur.detecterPression();
+
+        System.out.println("Attendu : false");
+        System.out.println("Obtenu : " + repos);
+        System.out.println("Test reussi : " + !repos);
+
+        System.out.println("Maintiens le contact puis appuie sur ENTER.");
+        Button.ENTER.waitForPressAndRelease();
+
+        boolean appuye = capteur.detecterPression();
+
+        System.out.println("Attendu : true");
+        System.out.println("Obtenu : " + appuye);
+        System.out.println("Test reussi : " + appuye);
+
+        System.out.println("Relache le contact puis appuie sur ENTER.");
+        Button.ENTER.waitForPressAndRelease();
+
+        boolean relache = capteur.detecterPression();
+
+        System.out.println("Attendu : false");
+        System.out.println("Obtenu : " + relache);
+        System.out.println("Test reussi : " + !relache);
+
         Button.ENTER.waitForPressAndRelease();
     }
 
-    /** Crée les composants et les associe à Robotdefou. */
-    private void preparerRobot() {
-        action = new Action();
-        capteurs = new Capteur();
-        Robotdefou.initialiser(action, capteurs);
-    }
+    /**
+     * Vérifie la mesure de distance à 20, 40 et 60 cm.
+     * La tolérance proposée est de 2 cm.
+     */
+    public void testDistance() {
+        System.out.println("TEST : distance");
 
-    /** Arrête les roues et ferme les capteurs. */
-    private void terminerTestPhysique() {
-        try {
-            if (action != null) {
-                action.stop();
-            }
-        } finally {
-            if (capteurs != null) {
-                capteurs.fermer();
-            }
+        int[] distancesCm = {20, 40, 60};
+
+        for (int distanceCm : distancesCm) {
+            System.out.println("Place une surface plane a "
+                    + distanceCm + " cm devant le capteur.");
+            System.out.println("ENTER pour mesurer.");
+            Button.ENTER.waitForPressAndRelease();
+
+            float attendu = distanceCm / 100.0f;
+            float obtenu = capteur.distance();
+
+            boolean reussi = obtenu > 0
+                    && !Float.isNaN(obtenu)
+                    && !Float.isInfinite(obtenu)
+                    && Math.abs(obtenu - attendu) <= 0.02f;
+
+            System.out.println("Attendu : " + attendu + " m");
+            System.out.println("Obtenu : " + obtenu + " m");
+            System.out.println("Test reussi : " + reussi);
+
+            Button.ENTER.waitForPressAndRelease();
         }
     }
 
     /**
-     * Vérifie la détection sur le scan enregistré,
-     * sur deux signaux distincts et sur un tableau vide.
+     * Vérifie les noms des 7 surfaces de référence.
+     * Conserver la hauteur habituelle du capteur et un éclairage stable.
      */
-    public void testDetecterTousLesPalets() {
-        System.out.println("\n=== TEST : detecterTousLesPalets ===");
+    public void testGetCouleur() {
+        System.out.println("TEST : getCouleur");
 
-        ArrayList<Integer> obtenus =
-                Robotdefou.detecterTousLesPalets(distancesTest);
-
-        boolean scanReussi = obtenus.size() == 1
-                && obtenus.contains(20);
-
-        System.out.println("Scan enregistre : attendu [20]");
-        System.out.println("Obtenu : " + obtenus);
-        System.out.println("Test reussi : " + scanReussi);
-
-        float[] deuxPalets = {
-            1.20f,
-            0.45f, 0.44f, 0.43f, 0.44f,
-            1.20f,
-            0.65f, 0.64f, 0.63f, 0.64f,
-            1.20f
+        String[] couleurs = {
+            "fond", "blanc", "vert","bleu", "rouge", "noir", "jaune"
         };
 
-        obtenus = Robotdefou.detecterTousLesPalets(deuxPalets);
+        for (String attendue : couleurs) {
+            System.out.println("Place le capteur sur : " + attendue);
+            System.out.println("ENTER pour mesurer.");
+            Button.ENTER.waitForPressAndRelease();
 
-        boolean deuxPaletsReussi = obtenus.size() == 2
-                && obtenus.contains(2)
-                && obtenus.contains(7);
+            // Première lecture pour renouveler l'historique du filtre.
+            capteur.getCouleur();
+            String obtenue = capteur.getCouleur();
 
-        System.out.println("Deux candidats : indices attendus 2 et 7");
-        System.out.println("Obtenu : " + obtenus);
-        System.out.println("Test reussi : " + deuxPaletsReussi);
+            System.out.println("Attendu : " + attendue);
+            System.out.println("Obtenu : " + obtenue);
+            System.out.println("Test reussi : "
+                    + attendue.equals(obtenue));
 
-        obtenus = Robotdefou.detecterTousLesPalets(new float[0]);
-
-        System.out.println("Tableau vide : attendu []");
-        System.out.println("Obtenu : " + obtenus);
-        System.out.println("Test reussi : " + obtenus.isEmpty());
-    }
-
-    /**
-     * Vérifie la sélection du candidat le plus proche.
-     * Les indices sont fournis directement pour isoler cette méthode.
-     */
-    public void testTrouverPaletPlusProche() {
-        System.out.println("\n=== TEST : trouverPaletPlusProche ===");
-
-        ArrayList<Integer> candidats = new ArrayList<Integer>();
-        candidats.add(8);
-        candidats.add(20);
-        candidats.add(28);
-
-        int obtenu = Robotdefou.trouverPaletPlusProche(
-                distancesTest, candidats);
-
-        System.out.println("Indice attendu : 20");
-        System.out.println("Indice obtenu : " + obtenu);
-        System.out.println("Test reussi : " + (obtenu == 20));
-
-        candidats.clear();
-        candidats.add(8);
-
-        obtenu = Robotdefou.trouverPaletPlusProche(
-                distancesTest, candidats);
-
-        System.out.println("Candidat unique : attendu 8");
-        System.out.println("Obtenu : " + obtenu);
-        System.out.println("Test reussi : " + (obtenu == 8));
-
-        candidats.clear();
-
-        obtenu = Robotdefou.trouverPaletPlusProche(
-                distancesTest, candidats);
-
-        System.out.println("Sans candidat : attendu -1");
-        System.out.println("Obtenu : " + obtenu);
-        System.out.println("Test reussi : " + (obtenu == -1));
-    }
-
-    /**
-     * Vérifie qu'un scan réel se termine et produit des mesures.
-     * Contrôler également la rotation physique du robot.
-     */
-    public void testScanner() {
-        System.out.println("\n=== TEST PHYSIQUE : scanner ===");
-        System.out.println("Libere l'espace autour du robot.");
-        attendreDepart();
-
-        ArrayList<Float> mesures = new ArrayList<Float>();
-
-        try {
-            preparerRobot();
-
-            int resultat = Robotdefou.scanner(
-                    action, capteurs, mesures);
-
-            System.out.println("Code attendu : 0");
-            System.out.println("Code obtenu : " + resultat);
-            System.out.println("Nombre de mesures : " + mesures.size());
-
-            boolean reussi = resultat == 0 && !mesures.isEmpty();
-
-            System.out.println("Test reussi : " + reussi);
-            System.out.println("Verifie aussi la rotation physique.");
-        } finally {
-            terminerTestPhysique();
+            Button.ENTER.waitForPressAndRelease();
         }
+
+        System.out.println("Pour verifier 'inconnu', utiliser une surface");
+        System.out.println("dont le RGB est hors de toutes les references.");
+        System.out.println("Une autre couleur ne garantit pas ce resultat.");
+        Button.ENTER.waitForPressAndRelease();
     }
 
     /**
-     * Vérifie le scan, la reconnaissance et l'orientation.
-     * Placer un palet entre 32 et 95 cm du capteur.
+     * Vérifie le calcul de distance RGB avec des valeurs connues,
+     * ainsi que la symétrie du calcul.
      */
-    public void testAnalyser() {
-        System.out.println("\n=== TEST PHYSIQUE : analyser ===");
-        System.out.println("Place un palet entre 32 et 95 cm.");
-        System.out.println("Repere sa direction avant le depart.");
-        attendreDepart();
+    public void testDistanceClr() {
+        System.out.println("TEST : distanceClr");
 
-        try {
-            preparerRobot();
+        float[] couleur1 = {0.0f, 0.0f, 0.0f};
+        float[] couleur2 = {0.03f, 0.04f, 0.0f};
 
-            boolean resultat = Robotdefou.analyser();
+        float identiques = capteur.distanceClr(couleur1, couleur1);
+        float differentes = capteur.distanceClr(couleur1, couleur2);
+        float inverse = capteur.distanceClr(couleur2, couleur1);
 
-            System.out.println("Attendu : true");
-            System.out.println("Obtenu : " + resultat);
-            System.out.println("Verifie : palet face aux pinces.");
-            System.out.println("True ne garantit pas l'alignement physique.");
-        } finally {
-            terminerTestPhysique();
-        }
+        System.out.println("Couleurs identiques :");
+        System.out.println("Attendu : 0.0");
+        System.out.println("Obtenu : " + identiques);
+        System.out.println("Test reussi : " + (identiques == 0.0f));
+
+        // Racine de (0,03² + 0,04²) = 0,05.
+        System.out.println("Couleurs differentes :");
+        System.out.println("Attendu : environ 0.05");
+        System.out.println("Obtenu : " + differentes);
+        System.out.println("Test reussi : "
+                + (Math.abs(differentes - 0.05f) < 0.000001f));
+
+        System.out.println("Symetrie du calcul :");
+        System.out.println("Test reussi : "
+                + (Math.abs(differentes - inverse) < 0.000001f));
+
+        Button.ENTER.waitForPressAndRelease();
     }
 
+
     /**
-     * Vérifie l'approche d'un palet déjà aligné.
-     * Le candidat fourni correspond à une distance de 39,3 cm.
+     * Vérifie la libération des trois ports en fermant les capteurs,
+     * puis en créant un nouvel objet Capteur.
      *
-     * La méthode actuelle lance ensuite la prise du palet.
-     * Sa correction d'orientation n'est pas encore implémentée.
+     * En cas d'échec de réouverture, l'erreur est propagée.
      */
-    public void testCentrerEtAvancer() {
-        ArrayList<Integer> candidats = new ArrayList<Integer>();
-        candidats.add(20);
+    public void testFermer() {
+        System.out.println("TEST : fermer");
+        System.out.println("ENTER pour fermer puis rouvrir les capteurs.");
+        Button.ENTER.waitForPressAndRelease();
 
-        System.out.println("\n=== TEST PHYSIQUE : centrerEtAvancer ===");
-        System.out.println("Place le palet face aux pinces.");
-        System.out.println("Distance depuis le capteur : environ 39,3 cm.");
-        System.out.println("Le robot avancera puis prendra le palet.");
-        System.out.println("ESCAPE pour interrompre l'approche.");
-        attendreDepart();
+        capteur.fermer();
+        capteur = null;
 
-        try {
-            preparerRobot();
+        // Si un port reste occupé, cette création peut échouer.
+        capteur = new Capteur();
 
-            Robotdefou.centrerEtAvancer(distancesTest, candidats);
+        System.out.println("Les trois capteurs ont ete rouverts.");
+        System.out.println("Test reussi : aucune erreur de port.");
 
-            if (Button.ESCAPE.isDown()) {
-                System.out.println("Test interrompu.");
-            } else {
-                System.out.println("Verifie : roues arretees.");
-                System.out.println("Verifie : palet capture dans la pince.");
-            }
-        } finally {
-            terminerTestPhysique();
-        }
+        Button.ENTER.waitForPressAndRelease();
     }
 
     /**
-     * Vérifie l'approche et la fermeture de la pince.
-     * Le palet doit déjà être aligné avec les pinces.
-     */
-    public void testAvancerEtPrendrePalet() {
-        System.out.println(
-                "\n=== TEST PHYSIQUE : avancerEtPrendrePalet ===");
-        System.out.println("Place le palet face aux pinces.");
-        System.out.println("ESCAPE si le robot manque le palet.");
-        attendreDepart();
-
-        try {
-            preparerRobot();
-
-            Robotdefou.avancerEtPrendrePalet();
-
-            if (Button.ESCAPE.isDown()) {
-                System.out.println("Test interrompu.");
-            } else {
-                System.out.println("Verifie : roues arretees.");
-                System.out.println("Verifie : palet retenu dans la pince.");
-                System.out.println("Verifie : moteur de pince arrete.");
-            }
-        } finally {
-            terminerTestPhysique();
-        }
-    }
-
-    /**
-     * Sélection des tests à lancer.
-     * Activer un seul test physique par exécution.
+     * Lance les tests sélectionnés et ferme les capteurs à la fin.
      */
     public static void main(String[] args) {
-        TestRobotdefou tests = new TestRobotdefou();
+        TestCapteur tests = new TestCapteur();
 
-        // Tests sur tableaux : aucun mouvement.
-        tests.testDetecterTousLesPalets();
-        tests.testTrouverPaletPlusProche();
+        try {
+            tests.testDetecterPression();
 
-        // Tests physiques : activer UN seul appel.
-        // tests.testScanner();
-        // tests.testAnalyser();
-        // tests.testCentrerEtAvancer();
-        // tests.testAvancerEtPrendrePalet();
+            // Active les autres tests souhaites.
+            // tests.testDistance();
+            // tests.testGetCouleur();
+            // tests.testDistanceClr();
+            // tests.testFermer();
 
-        System.out.println("\nFin des tests.");
+        } finally {
+            if (tests.capteur != null) {
+                tests.capteur.fermer();
+            }
+        }
+
+        System.out.println("Fin des tests.");
     }
 }
