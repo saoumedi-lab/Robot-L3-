@@ -35,7 +35,7 @@ Les classes de test ci-dessous servent à vérifier certaines fonctionnalités s
 
 * ## Lancement d'un Match
 - **Préparation sur l'arène** : placer les deux roues avant du robot sur la ligne blanche de la position de départ, orienté face à l'en-but adverse (cap `0°`), avec  **pince fermée et vide** .
-- **Exécution du programme** : lancer `robotDeFou.jar` depuis le menu `Programs` de la brique EV3 et attendre l'initialisation des capteurs (`S2`, `S3`, `S4`).
+- **Exécution du programme** :Après avoir récupéré les codes des trois classes et les avoir mis dans le logiciel Eclipse, connecter le robot et l’appareil contenant le code au même Wi-Fi. Lancer le code de (`RobotDeFou.java`) en appuyant sur « Run » avec la configuration leJOS EV3. Puis attendre que le robot affiche « ENTER pour commencer. » ou « === DEPART MATCH === », en fonction du main utilisé. Appuyer sur ENTER pour les qualifications, ou sur GAUCHE, ENTER ou DROITE pour choisir le départ en compétition.
 
 ## Matériel et Câblage
 
